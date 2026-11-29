@@ -1,0 +1,100 @@
+import React from 'react';
+import path from 'path';
+import { Document, Page, Text, View, Font, renderToBuffer } from '@react-pdf/renderer';
+import { splitNums, type Cv } from './shared';
+import { TPLS } from './templates';
+
+const dir = path.join(process.cwd(), 'assets', 'fonts');
+Font.register({
+  family: 'Carlito',
+  fonts: [
+    { src: path.join(dir, 'Carlito-Regular.ttf'), fontWeight: 400 },
+    { src: path.join(dir, 'Carlito-Bold.ttf'), fontWeight: 700 },
+    { src: path.join(dir, 'Carlito-Italic.ttf'), fontWeight: 400, fontStyle: 'italic' },
+    { src: path.join(dir, 'Carlito-BoldItalic.ttf'), fontWeight: 700, fontStyle: 'italic' },
+  ],
+});
+Font.registerHyphenationCallback((w) => [w]);
+
+function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
+  const T = TPLS[tplId] || TPLS.modern;
+  const center = T.align === 'center';
+  const base: any = { fontFamily: 'Carlito', fontSize: 10, lineHeight: 1.2, color: T.bodyColor };
+  const contact = [cv.city, cv.phone, cv.email, cv.linkedin].filter(Boolean).join(' | ');
+
+  const H = ({ t }: { t: string }) => {
+    const v: any = { marginTop: T.headBefore, marginBottom: T.headAfter };
+    if (T.headRule !== 'none') { v.borderBottomWidth = T.headRule === 'full' ? 0.75 : 0.4; v.borderBottomColor = T.headRuleColor; v.borderBottomStyle = 'solid'; v.paddingBottom = 1; }
+    if (T.headBar) { v.borderLeftWidth = 3; v.borderLeftColor = T.headColor; v.borderLeftStyle = 'solid'; v.paddingLeft = 6; }
+    return (
+      <View style={v} minPresenceAhead={30}>
+        <Text style={{ fontWeight: 700, fontSize: T.headSize, color: T.headColor, textTransform: 'uppercase', letterSpacing: T.headSpace, textAlign: T.headAlign }}>{t}</Text>
+      </View>
+    );
+  };
+  const B = ({ t }: { t: string }) => (
+    <View style={{ flexDirection: 'row', paddingLeft: 6 }} wrap={false}>
+      <Text style={{ width: 11 }}>{'•'}</Text>
+      <Text style={{ flex: 1 }}>
+        {T.boldNums ? splitNums(t).map((p, i) => (p.b ? <Text key={i} style={{ fontWeight: 700 }}>{p.t}</Text> : <Text key={i}>{p.t}</Text>)) : t}
+      </Text>
+    </View>
+  );
+
+  return (
+    <Document title={cv.name + ' Resume'} author={cv.name}>
+      <Page size="A4" style={{ ...base, padding: 43.2 }}>
+        <Text style={{ fontWeight: 700, fontSize: T.nameSize, color: T.nameColor, textAlign: T.align, textTransform: T.nameCaps ? 'uppercase' : 'none', letterSpacing: T.nameCaps ? 1 : 0, marginBottom: 3, lineHeight: 1.25 }}>{cv.name}</Text>
+        {cv.tagline ? (
+          <View style={T.tagBar ? { backgroundColor: T.tagBar, paddingVertical: 3, paddingHorizontal: 6, marginTop: 2, marginBottom: 3 } : { marginBottom: 1 }}>
+            <Text style={{ fontSize: T.tagSize, fontWeight: T.tagBold ? 700 : 400, fontStyle: T.tagItalic ? 'italic' : 'normal', color: T.tagColor, textAlign: T.align, lineHeight: 1.25 }}>{cv.tagline}</Text>
+          </View>
+        ) : null}
+        {contact ? <Text style={{ textAlign: T.align, color: T.contactColor }}>{contact}</Text> : null}
+        {cv.relocation ? <Text style={{ textAlign: T.align, color: T.contactColor }}>{cv.relocation}</Text> : null}
+
+        {cv.summary ? (<><H t="Summary" /><Text>{cv.summary}</Text></>) : null}
+        {cv.skills.length ? (
+          <>
+            <H t="Skills" />
+            {cv.skills.map((k, i) => (
+              <Text key={i}><Text style={{ fontWeight: 700, color: T.labelColor }}>{k.label}: </Text>{k.items}</Text>
+            ))}
+          </>
+        ) : null}
+        {cv.sections.map((s, si) => (
+          <View key={si}>
+            <H t={s.title} />
+            {s.entries.map((e, ei) => (
+              <View key={ei} style={{ marginTop: T.entryBefore }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} minPresenceAhead={24}>
+                  <Text style={{ flex: 1 }}>
+                    <Text style={{ fontWeight: 700 }}>{e.heading}</Text>
+                    {e.sub ? <Text style={{ color: T.subColor }}>{', ' + e.sub}</Text> : null}
+                  </Text>
+                  {e.dates ? <Text style={{ color: T.dateColor, marginLeft: 8 }}>{e.dates}</Text> : null}
+                </View>
+                {e.bullets.map((b, bi) => <B key={bi} t={b} />)}
+              </View>
+            ))}
+            {s.projects.length ? (
+              <View style={{ marginTop: 2 }}>
+                <Text style={{ fontWeight: 700, fontStyle: 'italic', color: T.labelColor }}>Projects</Text>
+                {s.projects.map((p, pi) => (
+                  <View key={pi}>
+                    <Text style={{ fontWeight: 700 }}>{p.name}</Text>
+                    {p.bullets.map((b, bi) => <B key={bi} t={b} />)}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </Page>
+    </Document>
+  );
+}
+
+export async function buildPdf(cv: Cv, tplId = 'modern'): Promise<Buffer> {
+  return renderToBuffer(<Doc cv={cv} tplId={tplId} />);
+}
