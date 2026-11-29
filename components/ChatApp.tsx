@@ -26,13 +26,16 @@ function streak(cvs: any[]) {
   while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+const Arrow = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>);
+const Plus = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>);
+const Menu = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>);
 
 export default function ChatApp() {
   const r = useRouter();
   const [me, setMe] = useState<any>(null);
   const [cvs, setCvs] = useState<any[]>([]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [stage, setStage] = useState<'idle' | 'jd' | 'busy' | 'answer' | 'plan' | 'done'>('idle');
+  const [stage, setStage] = useState<'idle' | 'busy' | 'answer' | 'plan' | 'done'>('idle');
   const [jd, setJd] = useState('');
   const [meta, setMeta] = useState<any>({});
   const [answers, setAnswers] = useState<string[]>([]);
@@ -59,20 +62,15 @@ export default function ChatApp() {
       const j = await loadMe();
       if (!j) return;
       loadCvs();
-      push({ who: 'bot', t: 'text', text: `Hi ${j.name.split(' ')[0]}. Ready to tailor a CV to a job? Press "New tailor" to begin.` });
       if (!j.hasResume) setModal('resume');
     })();
-  }, [loadMe, loadCvs, push]);
+  }, [loadMe, loadCvs]);
   useEffect(() => { const t = setInterval(() => setMi((x) => (x + 1) % MOT.length), 6000); return () => clearInterval(t); }, []);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [msgs, stage]);
 
   function bot(text: string) { push({ who: 'bot', t: 'text', text }); }
-  function startNew() {
-    setDrawer(false);
-    if (!me?.hasResume) { setModal('resume'); return; }
-    setJd(''); setAnswers([]); setPlan(null); setMeta({});
-    bot('Paste the job description from the posting below. I will ask a few quick questions, show a plan, and build only when you press Build.');
-    setStage('jd');
+  function newChat() {
+    setDrawer(false); setMsgs([]); setStage('idle'); setJd(''); setAnswers([]); setPlan(null); setMeta({});
   }
   async function api(stageName: string, extra: any = {}) {
     const res = await fetch('/api/tailor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ stage: stageName, jd, ...extra }) });
@@ -85,10 +83,13 @@ export default function ChatApp() {
     return j;
   }
   function busy(text: string) { setStage('busy'); setMsgs((x) => [...x.filter((y) => y.t !== 'busy'), { id: uid++, who: 'bot', t: 'busy', text }]); }
-  function fail(e: any, back: any) { push({ who: 'bot', t: 'text', text: e.message || 'Something went wrong.' }); setStage(back); }
+  function fail(e: any) { push({ who: 'bot', t: 'text', text: e.message || 'Something went wrong.' }); setStage('idle'); }
 
-  async function sendJd() {
+  async function submitJd() {
+    if (!me?.hasResume) { setModal('resume'); return; }
+    if (!['idle', 'done'].includes(stage)) return;
     if (jd.trim().length < 80) { bot('That looks short. Paste the full job description.'); return; }
+    setAnswers([]); setPlan(null); setMeta({});
     push({ who: 'user', t: 'text', text: `Job description pasted (${jd.length} characters)` });
     busy('Reading the job description');
     try {
@@ -98,7 +99,7 @@ export default function ChatApp() {
       setAnswers(j.questions.map(() => ''));
       push({ who: 'bot', t: 'q', data: { qs: j.questions, role: j.role, company: j.company } });
       setStage('answer');
-    } catch (e) { fail(e, 'jd'); }
+    } catch (e) { fail(e); }
   }
   async function getPlan(ans: any[], m = meta) {
     busy('Drafting your plan');
@@ -107,7 +108,7 @@ export default function ChatApp() {
       setPlan(j.plan); setMeta({ ...m, ans });
       push({ who: 'bot', t: 'plan', data: j.plan });
       setStage('plan');
-    } catch (e) { fail(e, 'answer'); }
+    } catch (e) { fail(e); }
   }
   function submitAnswers(qs: string[]) {
     const ans = qs.map((q, i) => ({ q, a: answers[i] || 'No answer' }));
@@ -120,9 +121,9 @@ export default function ChatApp() {
     try {
       const j = await api('build', { answers: meta.ans || [], plan, role: meta.role, company: meta.company });
       push({ who: 'bot', t: 'done', data: { id: j.id, cv: j.cv, filename: j.filename, template: j.template } });
-      setStage('done'); setBoom(true); setTimeout(() => setBoom(false), 2800);
+      setStage('done'); setBoom(true); setTimeout(() => setBoom(false), 2800); setJd('');
       loadCvs(); loadMe();
-    } catch (e) { fail(e, 'plan'); }
+    } catch (e) { fail(e); }
   }
   async function openCv(id: string) {
     setDrawer(false);
@@ -142,114 +143,134 @@ export default function ChatApp() {
   const used = me.gensUsed, cap = me.cap;
   const next = MILES.find((m) => used < m[0]);
   const cnt = (s: string) => cvs.filter((c) => c.status === s).length;
-  const applied = cvs.filter((c) => c.status !== 'tailored').length;
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const first = String(me.name || '').split(' ')[0];
+  const canType = ['idle', 'done'].includes(stage);
+
+  const composer = (
+    <div className="cmp">
+      <textarea value={jd} rows={3} onChange={(e) => setJd(e.target.value)} placeholder="Paste the job description here"
+        onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submitJd(); }} />
+      <div className="cmp-row">
+        <div className="cmp-l">
+          <button type="button" className="ic" title="Resume" aria-label="Resume" onClick={() => setModal('resume')}><Plus /></button>
+          <span>{me.hasResume ? 'Resume ready' : 'Add your resume first'}</span>
+        </div>
+        <button type="button" className="send" aria-label="Send" onClick={submitJd} disabled={jd.trim().length < 80}><Arrow /></button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="shell">
-      {boom && <div className="cf">{Array.from({ length: 40 }).map((_, i) => <i key={i} style={{ left: (i * 2.5) % 100 + '%', background: ['#0e9f6e', '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6'][i % 5], animationDelay: (i % 8) * 0.12 + 's' }} />)}</div>}
+      {boom && <div className="cf">{Array.from({ length: 40 }).map((_, i) => <i key={i} style={{ left: (i * 2.5) % 100 + '%', background: ['#1D4ED8', '#0A0A0A', '#60A5FA', '#9CA3AF', '#3B82F6'][i % 5], animationDelay: (i % 8) * 0.12 + 's' }} />)}</div>}
       <div className={'drawer-bg' + (drawer ? ' open' : '')} onClick={() => setDrawer(false)} />
       <aside className={'side' + (drawer ? ' open' : '')}>
         <div className="top">
-          <div className="logo"><i /> Resume Tailor</div>
-          <button className="btn pri" onClick={startNew}>+ New tailor</button>
+          <div className="logo" style={{ padding: '0 6px' }}><i /> Resume Tailor</div>
+          <button className="newc" onClick={newChat}><span className="pl"><Plus /></span> New CV</button>
         </div>
         <div className="scroll">
-          <h4>Your progress</h4>
-          <div className="item">
+          <div className="pcard">
             <div className="t">{used} of {cap} tailored this cycle</div>
-            <div className="meter" style={{ marginTop: 8 }}><i style={{ width: Math.min(100, (used / cap) * 100) + '%' }} /></div>
-            <div style={{ fontSize: 13, color: 'var(--mut)', marginTop: 6 }}>{next ? `Next badge: ${next[1]} (${next[0] - used} to go)` : 'Every badge earned. Legend.'}</div>
-            <div style={{ fontSize: 13, marginTop: 6 }}>{MILES.filter((m) => used >= m[0]).map((m) => <span key={m[0]} className="pill" style={{ marginRight: 4 }}>{m[1]}</span>)}</div>
-            <div style={{ fontSize: 13, color: 'var(--mut)', marginTop: 6 }}>Streak: {streak(cvs)} day{streak(cvs) === 1 ? '' : 's'}</div>
+            <div className="meter"><i style={{ width: Math.min(100, (used / cap) * 100) + '%' }} /></div>
+            <div className="s">{next ? `Next badge: ${next[1]} (${next[0] - used} to go)` : 'Every badge earned.'}</div>
+            <div className="s">Streak: {streak(cvs)} day{streak(cvs) === 1 ? '' : 's'}</div>
           </div>
-          <h4>Pipeline</h4>
           <div className="stat4">{STAT.map((s) => <div key={s}><b>{cnt(s)}</b><span>{s}</span></div>)}</div>
-          <h4>Your CVs</h4>
-          {cvs.length === 0 && <div style={{ fontSize: 14, color: 'var(--mut)', padding: '0 6px' }}>Nothing yet. Your first CV is one paste away.</div>}
+          <h4>Recents</h4>
+          {cvs.length === 0 && <div style={{ fontSize: 14, color: 'var(--mut)', padding: '0 8px' }}>Your CVs will show up here.</div>}
           {cvs.map((c) => (
-            <div className="item" key={c.id}>
-              <div className="t">{c.role || 'Role'}{c.company ? ' at ' + c.company : ''}</div>
+            <div className="rec" key={c.id}>
+              <button className="tt" onClick={() => openCv(c.id)}>{c.role || 'Role'}{c.company ? ' at ' + c.company : ''}</button>
               <div className="m">
                 <select value={c.status} onChange={(e) => setStatus(c.id, e.target.value)} aria-label="Status">{STAT.map((s) => <option key={s} value={s}>{s}</option>)}</select>
-                <button className="btn sm" onClick={() => openCv(c.id)}>Open</button>
-                <a className="btn sm" href={`/api/cvs/${c.id}/download?format=docx`}>Word</a>
-                <a className="btn sm" href={`/api/cvs/${c.id}/download?format=pdf`}>PDF</a>
+                <a href={`/api/cvs/${c.id}/download?format=docx`}>Word</a>
+                <a href={`/api/cvs/${c.id}/download?format=pdf`}>PDF</a>
               </div>
             </div>
           ))}
         </div>
         <div className="bot">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <div className="links">
             <button className="btn sm" onClick={() => setModal('resume')}>Resume</button>
             <button className="btn sm" onClick={() => setModal('prefs')}>Preferences</button>
             <button className="btn sm" onClick={logout}>Sign out</button>
           </div>
-          {me.name}{me.cycleEnd ? ` | renews ${new Date(me.cycleEnd).toLocaleDateString()}` : ''}
+          <div className="who"><i>{first.slice(0, 1).toUpperCase()}</i><div>{me.name}<small>{me.cycleEnd ? `Renews ${new Date(me.cycleEnd).toLocaleDateString()}` : 'Monthly plan'}</small></div></div>
         </div>
       </aside>
 
       <section className="main">
         <div className="bar">
-          <button className="btn sm mbtn" aria-label="Menu" onClick={() => setDrawer(true)}>{'☰'}</button>
-          <div className="mot" key={mi}>{MOT[mi]}</div>
-          <button className="btn sm" onClick={startNew}>New</button>
+          <button className="btn sm mbtn" aria-label="Menu" onClick={() => setDrawer(true)}><Menu /></button>
+          <div className="mot" key={mi}>{msgs.length ? MOT[mi] : ''}</div>
+          <button className="btn sm" onClick={newChat}>New CV</button>
         </div>
-        <div className="chat">
-          <div className="col">
-            {msgs.map((m) => (
-              <div key={m.id} className={'msg ' + m.who}>
-                {m.who === 'bot' && <div className="av">T</div>}
-                <div className="bub">
-                  {m.t === 'text' && <p>{m.text}</p>}
-                  {m.t === 'busy' && <p>{m.text} <span className="dots"><span /><span /><span /></span></p>}
-                  {m.t === 'q' && (
-                    <div className="qa">
-                      <p><b>{[m.data.role, m.data.company].filter(Boolean).join(' at ') || 'Quick questions'}</b>. A few quick questions so I only use facts that are true:</p>
-                      {m.data.qs.map((q: string, i: number) => (
-                        <div key={i}>
-                          <div className="q">{i + 1}. {q}</div>
-                          <input className="in" disabled={stage !== 'answer'} value={answers[i] || ''} onChange={(e) => setAnswers(answers.map((a, k) => (k === i ? e.target.value : a)))} placeholder="Your answer (or type: not applicable)" />
-                        </div>
-                      ))}
-                      {stage === 'answer' && <button className="btn pri" style={{ marginTop: 14 }} onClick={() => submitAnswers(m.data.qs)}>Continue</button>}
-                    </div>
-                  )}
-                  {m.t === 'plan' && (
-                    <div className="plan">
-                      <p><b>Plan: {[m.data.role, m.data.company].filter(Boolean).join(' at ')}</b></p>
-                      <h5>Header tagline</h5><div>{m.data.tagline}</div>
-                      <h5>Section order</h5>
-                      <ul>{(m.data.sectionOrder || []).map((s: any, i: number) => <li key={i}><b>{s.section}</b>: {s.why}</li>)}</ul>
-                      <h5>Lead with</h5>
-                      <div className="chips">{[...(m.data.lead?.skills || []), ...(m.data.lead?.projects || [])].map((x: string, i: number) => <span className="chip" key={i}>{x}</span>)}</div>
-                      {(m.data.notClaimed || []).length > 0 && (<><h5>Not claimed (not on your resume)</h5><ul className="nc">{m.data.notClaimed.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></>)}
-                      {stage === 'plan' && <button className="btn pri" style={{ marginTop: 14, width: '100%' }} onClick={build}>BUILD</button>}
-                    </div>
-                  )}
-                  {m.t === 'done' && (
-                    <div>
-                      <p><b>Your CV is ready.</b> One more door knocked. Pick a style, edit anything, then download.</p>
-                      <CvEditor key={m.data.id} id={m.data.id} cv={m.data.cv} template={m.data.template} filename={m.data.filename} onNew={startNew} />
-                      <p style={{ fontSize: 14, color: 'var(--mut)', marginTop: 8 }}>Applied? Mark it in the sidebar pipeline and keep the streak alive.</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-            <div ref={endRef} />
-          </div>
-        </div>
-        {stage === 'jd' && (
-          <div className="composer">
-            <div className="col">
-              <textarea value={jd} onChange={(e) => setJd(e.target.value)} placeholder="Paste the job description here" rows={2} />
-              <button className="btn pri" onClick={sendJd}>Send</button>
+
+        {msgs.length === 0 ? (
+          <div className="empty">
+            <h1 className="hello"><i /> {greet}, {first}</h1>
+            <p className="hsub" key={mi}>{MOT[mi]}</p>
+            {composer}
+            <div className="qchips">
+              <button className="qchip" onClick={() => setModal('resume')}>{me.hasResume ? 'Update resume' : 'Upload resume'}</button>
+              <button className="qchip" onClick={() => setModal('prefs')}>Set preferences</button>
             </div>
           </div>
+        ) : (
+          <>
+            <div className="chat">
+              <div className="col">
+                {msgs.map((m) => (
+                  <div key={m.id} className={'msg ' + m.who}>
+                    <div className="bub">
+                      {m.t === 'text' && <p>{m.text}</p>}
+                      {m.t === 'busy' && <p>{m.text} <span className="dots"><span /><span /><span /></span></p>}
+                      {m.t === 'q' && (
+                        <div className="qa">
+                          <p><b>{[m.data.role, m.data.company].filter(Boolean).join(' at ') || 'Quick questions'}</b>. A few quick questions so I only use facts that are true:</p>
+                          {m.data.qs.map((q: string, i: number) => (
+                            <div key={i}>
+                              <div className="q">{i + 1}. {q}</div>
+                              <input className="in" disabled={stage !== 'answer'} value={answers[i] || ''} onChange={(e) => setAnswers(answers.map((a, k) => (k === i ? e.target.value : a)))} placeholder="Your answer (or type: not applicable)" />
+                            </div>
+                          ))}
+                          {stage === 'answer' && <button className="btn pri" style={{ marginTop: 16 }} onClick={() => submitAnswers(m.data.qs)}>Continue</button>}
+                        </div>
+                      )}
+                      {m.t === 'plan' && (
+                        <div className="plan">
+                          <p><b>Plan: {[m.data.role, m.data.company].filter(Boolean).join(' at ')}</b></p>
+                          <h5>Header tagline</h5><div>{m.data.tagline}</div>
+                          <h5>Section order</h5>
+                          <ul>{(m.data.sectionOrder || []).map((s: any, i: number) => <li key={i}><b>{s.section}</b>: {s.why}</li>)}</ul>
+                          <h5>Lead with</h5>
+                          <div className="chips">{[...(m.data.lead?.skills || []), ...(m.data.lead?.projects || [])].map((x: string, i: number) => <span className="chip" key={i}>{x}</span>)}</div>
+                          {(m.data.notClaimed || []).length > 0 && (<><h5>Not claimed (not on your resume)</h5><ul className="nc">{m.data.notClaimed.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></>)}
+                          {stage === 'plan' && <button className="btn pri" style={{ marginTop: 16, width: '100%' }} onClick={build}>BUILD</button>}
+                        </div>
+                      )}
+                      {m.t === 'done' && (
+                        <div>
+                          <p><b>Your CV is ready.</b> One more door knocked. Pick a style, edit anything, then download.</p>
+                          <CvEditor key={m.data.id} id={m.data.id} cv={m.data.cv} template={m.data.template} filename={m.data.filename} onNew={newChat} />
+                          <p style={{ fontSize: 14, color: 'var(--mut)', marginTop: 8 }}>Applied? Mark it in the sidebar and keep the streak alive.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                <div ref={endRef} />
+              </div>
+            </div>
+            {canType && <div className="dock">{composer}</div>}
+          </>
         )}
       </section>
 
-      {modal === 'resume' && <ResumeModal onClose={() => me.hasResume && setModal('')} onDone={async () => { setModal(''); const j = await loadMe(); if (j) bot('Resume saved. Press "New tailor" when you have a job description.'); }} />}
+      {modal === 'resume' && <ResumeModal onClose={() => me.hasResume && setModal('')} onDone={async () => { setModal(''); await loadMe(); }} />}
       {modal === 'prefs' && <PrefsModal prefs={me.prefs} onClose={() => setModal('')} onDone={() => { setModal(''); loadMe(); }} />}
     </div>
   );

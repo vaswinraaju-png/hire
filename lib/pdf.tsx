@@ -5,7 +5,9 @@ import { splitNums, type Cv } from './shared';
 import { TPLS } from './templates';
 
 const dir = path.join(process.cwd(), 'assets', 'fonts');
-Font.register({
+import fs from 'fs';
+const HAS_FONTS = fs.existsSync(path.join(dir, 'Carlito-Regular.ttf'));
+if (HAS_FONTS) Font.register({
   family: 'Carlito',
   fonts: [
     { src: path.join(dir, 'Carlito-Regular.ttf'), fontWeight: 400 },
@@ -19,7 +21,7 @@ Font.registerHyphenationCallback((w) => [w]);
 function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
   const T = TPLS[tplId] || TPLS.modern;
   const center = T.align === 'center';
-  const base: any = { fontFamily: 'Carlito', fontSize: 10, lineHeight: 1.2, color: T.bodyColor };
+  const base: any = { fontFamily: HAS_FONTS ? 'Carlito' : 'Helvetica', fontSize: 10, lineHeight: 1.2, color: T.bodyColor };
   const contact = [cv.city, cv.phone, cv.email, cv.linkedin].filter(Boolean).join(' | ');
 
   const H = ({ t }: { t: string }) => {
@@ -96,5 +98,6 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
 }
 
 export async function buildPdf(cv: Cv, tplId = 'modern'): Promise<Buffer> {
+  if (!HAS_FONTS) cv = JSON.parse(JSON.stringify(cv).replace(/\u20B9/g, 'Rs '));
   return renderToBuffer(<Doc cv={cv} tplId={tplId} />);
 }
