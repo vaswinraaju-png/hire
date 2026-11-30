@@ -143,7 +143,7 @@ export default function Home() {
       </main>
       <footer className="foot">
         <div className="wrap row">
-          <span>Resume Tailor. Support: Aswin Raaju, +917094956963, v.aswinraaju@gmail.com</span>
+          <span>Resume Tailor</span>
           <span>{'©'} {new Date().getFullYear()}</span>
         </div>
       </footer>
