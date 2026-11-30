@@ -11,7 +11,7 @@ Next.js + Supabase + Claude API, deployed on Vercel.
 ## Notes
 - Login is a temporary access code (ACCESS_CODE). LinkedIn login comes later via Supabase Auth.
 - Payment is mocked (`PAYMENTS_MODE=mock`, `app/api/pay/mock/route.ts`). Replace with a real gateway and a verified webhook that sets plan_active, cycle_start, cycle_end and resets gens_used and spent_paise.
-- Cost ledger: every model call logs tokens and cost in `usage_events`. A user is capped at 70 builds or Rs 211 (`CYCLE_BUDGET_PAISE`) per cycle, whichever comes first. Check real cost per CV in `usage_events` and tune `USD_INR` and the budget.
+- Cost ledger: every model call logs tokens and cost in `usage_events`. A user is capped at 100 builds or Rs 211 (`CYCLE_BUDGET_PAISE`) per cycle, whichever comes first. Check real cost per CV in `usage_events` and tune `USD_INR` and the budget.
 - If the API rejects the `effort` parameter, set CLAUDE_EFFORT=none.
 - Never commit `.env.local`. Rotate any key that has been shared in chat.
 

@@ -35,7 +35,7 @@ export async function getUser(): Promise<any | null> {
 }
 
 // ---------- cost ledger ----------
-export const CYCLE_GEN_CAP = 70;
+export const CYCLE_GEN_CAP = 100;
 export const CYCLE_BUDGET_PAISE = Number(process.env.CYCLE_BUDGET_PAISE || 21100);
 // Sonnet-class rates, USD per million tokens
 const R = { input: 2, cacheWrite: 2.5, cacheRead: 0.2, output: 10 };

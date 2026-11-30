@@ -27,7 +27,7 @@ export default function Checkout() {
         <Link href="/" className="logo" style={{ marginBottom: 14 }}><i /> Resume Tailor</Link>
         <h1>Complete your plan</h1>
         <p className="s">Hi {me.name}. One plan, everything included.</p>
-        <div className="row2"><span>Monthly plan: 70 tailored CVs</span><b>{'₹'}422.88</b></div>
+        <div className="row2"><span>Monthly plan: 70 to 100 tailored CVs</span><b>{'₹'}422.88</b></div>
         <div className="row2"><span>GST (18%)</span><b>{'₹'}76.12</b></div>
         <div className="row2" style={{ fontSize: 18 }}><b>Total today</b><b>{'₹'}499.00</b></div>
         <ul style={{ paddingLeft: 18, color: 'var(--mut)', fontSize: 14 }}>

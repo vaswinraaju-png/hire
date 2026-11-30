@@ -11,7 +11,7 @@ const MOT = [
   'Recruiters read fast. Make your first line count.',
   'A rejection just reroutes you to the right door.',
 ];
-const MILES: [number, string][] = [[1, 'First CV tailored'], [10, 'Momentum: 10 done'], [25, 'Quarter century'], [50, 'Fifty strong'], [70, 'All 70 done']];
+const MILES: [number, string][] = [[1, 'First CV tailored'], [10, 'Momentum: 10 done'], [25, 'Quarter century'], [50, 'Fifty strong'], [70, 'Seventy strong'], [100, 'Century']];
 const STAT = ['tailored', 'applied', 'interview', 'offer'];
 const PREF_FIELDS: [string, string][] = [['city', 'City'], ['phone', 'Phone'], ['email', 'Email'], ['linkedin', 'LinkedIn URL'], ['relocation', 'Relocation line (e.g. Open to relocate)'], ['targetRoles', 'Target roles'], ['noticePeriod', 'Notice period / joining date']];
 

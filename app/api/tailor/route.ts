@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const jd = String(b.jd || '').slice(0, 12000);
   if (!['questions', 'plan', 'build'].includes(stage)) return err('Bad request', 400);
   if (jd.length < 80) return err('Paste the full job description first.', 400);
-  if (stage === 'build' && u.gens_used >= CYCLE_GEN_CAP) return err('You have used all 70 tailors this cycle.', 429, 'cap');
+  if (stage === 'build' && u.gens_used >= CYCLE_GEN_CAP) return err('You have used all your tailors this cycle. They renew with your next billing cycle.', 429, 'cap');
 
   const { data: r } = await db().from('resumes').select('text').eq('user_id', u.id).maybeSingle();
   if (!r) return err('Upload your resume first.', 400, 'resume');

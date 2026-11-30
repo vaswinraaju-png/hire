@@ -17,12 +17,20 @@ const feats = [
   ['Word and PDF', 'Unlimited downloads of every saved CV in the style you chose.'],
   ['Track your hunt', 'Mark each job as Tailored, Applied, Interview or Offer and keep your streak alive.'],
 ];
+const FUNNEL = [
+  { label: 'Applied', n: '100', pct: '100%', w: 100, bg: '#0A0A0A', pass: '' },
+  { label: 'Pass ATS and keyword filter', n: '65', pct: '65%', w: 86, bg: '#1F2937', pass: '65% move on' },
+  { label: 'Pass HR screen, first call', n: '25', pct: '25%', w: 72, bg: '#1E3A8A', pass: '38% move on' },
+  { label: 'Interview rounds', n: '14', pct: '14%', w: 58, bg: '#1D4ED8', pass: '56% move on' },
+  { label: 'Final round', n: '7', pct: '7%', w: 44, bg: '#2563EB', pass: '50% move on' },
+  { label: 'Offer letters', n: '3 to 5', pct: '3 to 5%', w: 34, bg: '#3B82F6', pass: '43 to 71% convert' },
+];
 const faqs = [
-  ['What counts as one tailored CV?', 'Each time you press BUILD for a job description. The questions and plan before it are free, and so are edits and downloads. You get 70 per monthly cycle.'],
+  ['What counts as one tailored CV?', 'Each time you press BUILD for a job description. The questions and plan before it are free, and so are edits and downloads. You get 70 to 100 per monthly cycle, depending on usage.'],
   ['Are downloads limited?', 'No. Download any saved CV as Word or PDF as many times as you like.'],
   ['Will it make things up?', 'No. It only uses your resume, your preferences and your answers. If you lack something the job wants, it says so instead of adding it.'],
   ['Does it guarantee interviews?', 'No tool can. It gives you a sharper CV for each job so you apply with confidence. The rest is your hustle.'],
-  ['What happens after 30 days?', 'Your 70 tailors reset when you renew. Unused ones do not carry over.'],
+  ['What happens after 30 days?', 'Your tailors reset when you renew. Unused ones do not carry over.'],
 ];
 
 export default function Home() {
@@ -33,7 +41,7 @@ export default function Home() {
         <section className="hero wrap">
           <Ticker />
           <h1>Your next job starts with a CV that fits it</h1>
-          <p className="sub">Paste a job description. Get a one-page, ATS-friendly CV tailored to it in about a minute. Seventy applications a month, one simple price.</p>
+          <p className="sub">Paste a job description. Get a one-page, ATS-friendly CV tailored to it in about a minute. Up to 100 applications a month, one simple price.</p>
           <div className="cta">
             <Link className="btn pri" href="/login">Start for {'₹'}499 a month</Link>
             <a className="btn" href="#how">See how it works</a>
@@ -59,18 +67,26 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="sec wrap">
-          <div className="band">
-            <h3>Seventy doors. One month.</h3>
-            <p>Every tailored CV is a door you knocked on with your best foot forward.</p>
-            <div className="stats">
-              <div><b>70</b>tailored applications</div>
-              <div><b>{'₹'}7</b>per application</div>
-              <div><b>10%</b>reply rate, as an example</div>
-              <div><b>7</b>recruiter conversations at that rate</div>
-            </div>
-            <p style={{ marginTop: 18, fontSize: 13 }}>The 10% reply rate is an illustration, not a promise. A tailored CV gets read, and every conversation starts with a read.</p>
+        <section className="sec wrap" id="funnel">
+          <h2>100 applications. 3 to 5 offers.</h2>
+          <p className="lead">Most drop-offs happen before a human reads your CV. A tailored CV helps you clear the first filters and stay in the race.</p>
+          <div className="funnel">
+            {FUNNEL.map((f, i) => (
+              <div key={i}>
+                {i > 0 && <div className="fpass">{f.pass}</div>}
+                <div className="fb" style={{ ['--w' as any]: f.w + '%', background: f.bg }}>
+                  <span className="fl">{f.label}</span>
+                  <span className="fr"><b>{f.n}</b> <small>{f.pct}</small></span>
+                </div>
+              </div>
+            ))}
           </div>
+          <div className="bench">
+            <div><b>3 to 5%</b><span>of applications get an interview on average</span></div>
+            <div><b>1 in 180 to 200</b><span>applications ends in a hire on average</span></div>
+            <div><b>Tailored beats average</b><span>a well-matched CV for each job is how you move up</span></div>
+          </div>
+          <p className="fnote">Illustrative example for a well-matched, tailored applicant. Real results vary by role, market and experience, and are not a promise. Market averages: <a href="https://www.pin.com/blog/recruitment-funnel-benchmarks/" target="_blank" rel="noopener noreferrer">CareerPlug 2025</a> and <a href="https://candidate.fyi/post/recruiting-funnel-benchmarks" target="_blank" rel="noopener noreferrer">candidate.fyi 2026</a>.</p>
         </section>
 
         <section className="sec wrap" id="templates">
@@ -108,7 +124,7 @@ export default function Home() {
             <div className="amt">{'₹'}499<small> / month</small></div>
             <div style={{ color: 'var(--mut)', fontSize: 14, marginTop: 6 }}>Inclusive of 18% GST</div>
             <ul>
-              <li>70 tailored CVs every month</li>
+              <li>70 to 100 tailored CVs every month</li>
               <li>4 styles, edit in the preview</li>
               <li>Unlimited Word and PDF downloads</li>
               <li>Save and track every application</li>
