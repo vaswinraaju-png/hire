@@ -55,20 +55,9 @@ export default function Home() {
               </span>
             </div>
           </Link>
-        </section>
 
-        <section className="sec wrap" id="how">
-          <h2>From job post to polished CV</h2>
-          <p className="lead">Four steps. No design work. No copy-paste headaches.</p>
-          <div className="grid">
-            {steps.map((s, i) => (
-              <div className="card" key={i}><div className="num">{i + 1}</div><h3>{s[0]}</h3><p>{s[1]}</p></div>
-            ))}
-          </div>
-        </section>
-
-        <section className="sec wrap" id="funnel">
-          <h2>100 applications. 3 to 5 offers.</h2>
+        <div className="hfun" id="funnel">
+          <h2 className="hfh">100 applications. 3 to 5 offers.</h2>
           <p className="lead">Most drop-offs happen before a human reads your CV. A tailored CV helps you clear the first filters and stay in the race.</p>
           <div className="funnel">
             {FUNNEL.map((f, i) => (
@@ -87,7 +76,19 @@ export default function Home() {
             <div><b>Tailored beats average</b><span>a well-matched CV for each job is how you move up</span></div>
           </div>
           <p className="fnote">Illustrative example for a well-matched, tailored applicant. Real results vary by role, market and experience, and are not a promise. Market averages: <a href="https://www.pin.com/blog/recruitment-funnel-benchmarks/" target="_blank" rel="noopener noreferrer">CareerPlug 2025</a> and <a href="https://candidate.fyi/post/recruiting-funnel-benchmarks" target="_blank" rel="noopener noreferrer">candidate.fyi 2026</a>.</p>
+        </div>
         </section>
+
+        <section className="sec wrap" id="how">
+          <h2>From job post to polished CV</h2>
+          <p className="lead">Four steps. No design work. No copy-paste headaches.</p>
+          <div className="grid">
+            {steps.map((s, i) => (
+              <div className="card" key={i}><div className="num">{i + 1}</div><h3>{s[0]}</h3><p>{s[1]}</p></div>
+            ))}
+          </div>
+        </section>
+
 
         <section className="sec wrap" id="templates">
           <h2>Four styles. Switch in one tap.</h2>

@@ -200,3 +200,8 @@ textarea.in{resize:vertical;min-height:90px}
 .fnote{max-width:760px;margin:16px auto 0;font-size:13px;color:var(--mut);text-align:center}
 .fnote a{text-decoration:underline}
 @media(max-width:860px){.fb{width:max(var(--w),78%);padding:10px 14px}.fl{font-size:14px}.fr b{font-size:20px}}
+
+.hfun{margin-top:56px;scroll-margin-top:80px}
+.hfun .hfh{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4.5vw,40px);letter-spacing:-.02em;margin:0 0 8px}
+.hfun .lead{max-width:620px;margin:0 auto 24px;color:var(--mut)}
+@media(max-width:560px){.hfun{margin-top:40px}.fl{font-size:13.5px}.fr b{font-size:20px}.fb{padding:8px 12px}}
