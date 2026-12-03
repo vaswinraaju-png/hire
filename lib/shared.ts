@@ -56,3 +56,26 @@ export function splitNums(t: string): { t: string; b: boolean }[] {
   if (last < t.length) out.push({ t: t.slice(last), b: false });
   return out;
 }
+
+// ---------- guest preview masking: keep the top half real, scramble the rest (same lengths) ----------
+function scramble(t: string) {
+  let k = 7;
+  return (t || '').replace(/[A-Za-z]/g, (ch) => { k = (k * 31 + ch.charCodeAt(0)) % 26; const c = String.fromCharCode(97 + k); return ch === ch.toUpperCase() ? c.toUpperCase() : c; });
+}
+export function maskCv(cv: Cv): Cv {
+  const c: Cv = JSON.parse(JSON.stringify(cv));
+  const total = c.sections.reduce((n, s) => n + s.entries.reduce((m, e) => m + e.bullets.length + 1, 0) + s.projects.reduce((m, p) => m + p.bullets.length + 1, 0), 0);
+  const keep = Math.ceil(total / 2) - 1;
+  let seen = 0;
+  c.sections.forEach((s) => {
+    s.entries.forEach((e) => {
+      if (seen >= keep) { e.heading = scramble(e.heading); e.sub = scramble(e.sub); e.dates = scramble(e.dates); e.bullets = e.bullets.map(scramble); }
+      seen += e.bullets.length + 1;
+    });
+    s.projects.forEach((p) => {
+      if (seen >= keep) { p.name = scramble(p.name); p.bullets = p.bullets.map(scramble); }
+      seen += p.bullets.length + 1;
+    });
+  });
+  return c;
+}

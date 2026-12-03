@@ -234,3 +234,20 @@ textarea.in{resize:vertical;min-height:90px}
 .btn-t{border-radius:999px;padding:4px 14px;background:var(--soft);color:var(--ink)}
 
 .gwrap{max-width:720px;margin:40px auto 0;text-align:left}
+
+/* v10 /try chat screen */
+.tryp{min-height:100dvh;background:#fff}
+.trytop{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.trybtns{display:flex;gap:8px}
+.trymain{max-width:820px;margin:0 auto;padding:18px 14px 80px}
+.spin.dk{border-color:rgba(0,0,0,.15);border-top-color:var(--ink);vertical-align:-3px;margin-right:6px}
+.fadewrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.fadecv{pointer-events:none}
+.fadeblur{position:absolute;inset:0;filter:blur(5px);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 28%,#000 58%);mask-image:linear-gradient(to bottom,transparent 0%,transparent 28%,#000 58%);pointer-events:none;background:#fff}
+.fadewhite{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.7) 60%,#fff 100%);pointer-events:none}
+.unlock{position:relative;margin:-400px auto 0;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 14px 50px rgba(0,0,0,.14);text-align:left}
+.unlock h2{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.02em;margin:10px 0 4px}
+.unlock .sub2{margin:0 0 10px;color:var(--mut)}
+.unlock ul{margin:0 0 14px;padding-left:18px;color:var(--mut);font-size:14.5px}
+.unlock .pillp{display:inline-block}
+@media(max-width:560px){.unlock{margin-top:-170px;padding:16px}.trymain{padding:12px 10px 60px}}
