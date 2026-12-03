@@ -245,7 +245,7 @@ textarea.in{resize:vertical;min-height:90px}
 .fadecv{pointer-events:none}
 .fadeblur{position:absolute;inset:0;filter:blur(5px);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 28%,#000 58%);mask-image:linear-gradient(to bottom,transparent 0%,transparent 28%,#000 58%);pointer-events:none;background:#fff}
 .fadewhite{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.7) 60%,#fff 100%);pointer-events:none}
-.unlock{position:relative;margin:-400px auto 0;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 14px 50px rgba(0,0,0,.14);text-align:left}
+.unlock{position:relative;margin:-470px auto 0;max-width:500px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 14px 50px rgba(0,0,0,.14);text-align:left}
 .unlock h2{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.02em;margin:10px 0 4px}
 .unlock .sub2{margin:0 0 10px;color:var(--mut)}
 .unlock ul{margin:0 0 14px;padding-left:18px;color:var(--mut);font-size:14.5px}
@@ -253,3 +253,16 @@ textarea.in{resize:vertical;min-height:90px}
 @media(max-width:560px){.unlock{margin-top:-170px;padding:16px}.trymain{padding:12px 10px 60px}}
 .shell .trybtns{margin-left:auto}
 @media(max-width:900px){.shell .bar .trybtns .btn:not(.pri){display:none}}
+
+.unlock .uchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.unlock .uchips span{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--blues);color:var(--blue2);font-weight:500}
+.unlock .unudge{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.unlock .ulist{list-style:none;padding:0;margin:0 0 12px}
+.unlock .ulist li{padding:3px 0 3px 24px;position:relative;font-size:14.5px;color:#374151}
+.unlock .ulist li:before{content:"";position:absolute;left:2px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/9px no-repeat}
+.unlock .uprice{font-weight:500;margin-bottom:10px}
+.unlock .ticker{margin-bottom:2px}
+.expbtn{display:none}
+@media(min-width:861px){.shell.collapsed .side{display:none}.shell.collapsed .expbtn{display:inline-flex}}
+@media(max-width:860px){.colbtn{display:none}}
+@media(max-width:560px){.unlock{margin-top:-210px}}

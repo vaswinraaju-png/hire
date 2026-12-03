@@ -35,7 +35,7 @@ export default function GuestChat() {
         </button>
       </div>
       {err && <div className="err" style={{ marginTop: 8 }}>{err}</div>}
-      {!err && <div className="gnote">Your first CV is free. No sign up needed.</div>}
+      {!err && <div className="gnote">Try for free, no signup needed.</div>}
     </div>
   );
 }

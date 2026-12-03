@@ -19,6 +19,9 @@ export default function Try() {
   const [tpl, setTpl] = useState('modern');
   const [drawer, setDrawer] = useState(false);
   const started = useRef(false);
+  const [col, setCol] = useState(false);
+  useEffect(() => { try { setCol(localStorage.getItem('sbc') === '1'); } catch {} }, []);
+  const toggleCol = () => { const v = !col; setCol(v); try { localStorage.setItem('sbc', v ? '1' : '0'); } catch {} };
 
   async function build() {
     setErr(null); setPhase('tailoring');
@@ -60,11 +63,11 @@ export default function Try() {
   }, []); // eslint-disable-line
 
   return (
-    <div className="shell">
+    <div className={'shell' + (col ? ' collapsed' : '')}>
       <div className={'drawer-bg' + (drawer ? ' open' : '')} onClick={() => setDrawer(false)} />
       <aside className={'side' + (drawer ? ' open' : '')}>
         <div className="top">
-          <Link href="/" className="logo" style={{ padding: '0 6px' }}><i /> Resume Tailor</Link>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><Link href="/" className="logo" style={{ padding: '0 6px' }}><i /> Resume Tailor</Link><button type="button" className="btn sm colbtn" aria-label="Collapse side pane" onClick={toggleCol}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg></button></div>
           <Link href="/" className="newc"><span className="pl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span> New CV</Link>
         </div>
         <div className="scroll">
@@ -77,7 +80,7 @@ export default function Try() {
           <div className="stat4">{STAT.map((s, i) => <div key={s}><b>{i === 0 && phase === 'done' ? 1 : 0}</b><span>{s}</span></div>)}</div>
           <h4>Recents</h4>
           {phase === 'done' && info ? (
-            <div className="rec"><span className="tt">{info.resumeName}</span><div className="gnote" style={{ margin: 0 }}>Free CV. Sign in to keep it.</div></div>
+            <div className="rec"><span className="tt">{info.resumeName}</span><div className="gnote" style={{ margin: 0 }}>Preview. Unlock to keep it.</div></div>
           ) : <div style={{ fontSize: 14, color: 'var(--mut)', padding: '0 8px' }}>Your CVs will show up here.</div>}
         </div>
         <div className="bot">
@@ -91,6 +94,7 @@ export default function Try() {
 
       <section className="main">
         <div className="bar">
+          <button type="button" className="btn sm expbtn" aria-label="Expand side pane" onClick={toggleCol}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg></button>
           <button className="btn sm mbtn" aria-label="Menu" onClick={() => setDrawer(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
           <div className="mot" />
           <div className="trybtns">
@@ -119,7 +123,7 @@ export default function Try() {
               )}
               {phase === 'done' && res && (
                 <div>
-                  <p style={{ margin: '0 0 10px' }}>Here is your tailored CV. Your first one is free.</p>
+                  <p style={{ margin: '0 0 10px' }}>Here is your tailored CV preview. Unlock it to see everything.</p>
                   <div className="chips" style={{ marginBottom: 10 }}>
                     {TPL_LIST.map((t) => (
                       <button key={t.id} type="button" className={'tplb' + (tpl === t.id ? ' on' : '')} onClick={() => setTpl(t.id)}><i style={{ background: t.swatch }} />{t.label}</button>
@@ -132,15 +136,18 @@ export default function Try() {
                   </div>
                   <div className="unlock">
                     <Ticker />
-                    <h2>Unlock your full CV</h2>
-                    <p className="sub2">{'₹'}499 a month. 70 to 100 tailored CVs, GST included. One simple price.</p>
-                    <ul>
-                      <li>See and download the full CV in Word and PDF</li>
-                      <li>Edit any line in the preview, all 4 styles</li>
-                      <li>Tailor up to 100 more jobs every month</li>
+                    <h2>Don{"'"}t let an ATS reject you</h2>
+                    <p className="sub2">Most CVs are filtered out before a human reads them. Yours is built to get through.</p>
+                    <div className="uchips"><span>Matched to the job{"'"}s keywords</span><span>Only your real facts</span><span>One page, ATS-friendly</span></div>
+                    <div className="unudge"><b>100 applied, 3 to 5 offers.</b> Tailor every single one.</div>
+                    <ul className="ulist">
+                      <li>Full CV, Word and PDF downloads</li>
+                      <li>Edit any line, 4 styles</li>
+                      <li>70 to 100 tailored CVs every month</li>
                     </ul>
-                    <Link className="btn pri" style={{ width: '100%' }} href="/login?from=cv">Unlock for {'₹'}499</Link>
-                    <div className="gnote" style={{ textAlign: 'center' }}>Already a member? <Link href="/login?from=cv" style={{ textDecoration: 'underline' }}>Sign in</Link></div>
+                    <div className="uprice">{'₹'}499 a month, GST included. No hidden fees.</div>
+                    <Link className="btn pri" style={{ width: '100%' }} href="/login?from=cv">Unlock my full CV for {'₹'}499</Link>
+                    <div className="gnote" style={{ textAlign: 'center' }}>Your preview is saved. Already a member? <Link href="/login?from=cv" style={{ textDecoration: 'underline' }}>Sign in</Link></div>
                   </div>
                 </div>
               )}

@@ -42,6 +42,9 @@ export default function ChatApp() {
   const [plan, setPlan] = useState<any>(null);
   const [modal, setModal] = useState<'' | 'prefs' | 'resume'>('');
   const [drawer, setDrawer] = useState(false);
+  const [col, setCol] = useState(false);
+  useEffect(() => { try { setCol(localStorage.getItem('sbc') === '1'); } catch {} }, []);
+  const toggleCol = () => { const v = !col; setCol(v); try { localStorage.setItem('sbc', v ? '1' : '0'); } catch {} };
   const [mi, setMi] = useState(0);
   const [boom, setBoom] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -163,12 +166,12 @@ export default function ChatApp() {
   );
 
   return (
-    <div className="shell">
+    <div className={'shell' + (col ? ' collapsed' : '')}>
       {boom && <div className="cf">{Array.from({ length: 40 }).map((_, i) => <i key={i} style={{ left: (i * 2.5) % 100 + '%', background: ['#1D4ED8', '#0A0A0A', '#60A5FA', '#9CA3AF', '#3B82F6'][i % 5], animationDelay: (i % 8) * 0.12 + 's' }} />)}</div>}
       <div className={'drawer-bg' + (drawer ? ' open' : '')} onClick={() => setDrawer(false)} />
       <aside className={'side' + (drawer ? ' open' : '')}>
         <div className="top">
-          <div className="logo" style={{ padding: '0 6px' }}><i /> Resume Tailor</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><div className="logo" style={{ padding: '0 6px' }}><i /> Resume Tailor</div><button type="button" className="btn sm colbtn" aria-label="Collapse side pane" onClick={toggleCol}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg></button></div>
           <button className="newc" onClick={newChat}><span className="pl"><Plus /></span> New CV</button>
         </div>
         <div className="scroll">
@@ -205,6 +208,7 @@ export default function ChatApp() {
       <section className="main">
         <div className="bar">
           <button className="btn sm mbtn" aria-label="Menu" onClick={() => setDrawer(true)}><Menu /></button>
+          <button type="button" className="btn sm expbtn" aria-label="Expand side pane" onClick={toggleCol}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg></button>
           <div className="mot" key={mi}>{msgs.length ? MOT[mi] : ''}</div>
           <button className="btn sm" onClick={newChat}>New CV</button>
         </div>
