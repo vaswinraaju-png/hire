@@ -232,3 +232,5 @@ textarea.in{resize:vertical;min-height:90px}
 @media(max-width:560px){.hero2{padding-top:32px}.gchat{padding:12px;border-radius:20px}}
 .hero2 .fb{min-width:min(100%,290px)}
 .btn-t{border-radius:999px;padding:4px 14px;background:var(--soft);color:var(--ink)}
+
+.gwrap{max-width:720px;margin:40px auto 0;text-align:left}

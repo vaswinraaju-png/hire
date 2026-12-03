@@ -39,9 +39,19 @@ export default function Home() {
     <>
       <Nav />
       <main>
-        <section className="hero2 wrap">
-          <div className="hleft hfun" id="funnel">
-          <h2 className="hfh">100 applications. 3 to 5 offers.</h2>
+        <section className="hero wrap">
+          <Ticker />
+          <h1>Your next job starts with a CV that fits it</h1>
+          <p className="sub">Paste a job description. Get a one-page, ATS-friendly CV tailored to it in about a minute. Up to 100 applications a month, one simple price.</p>
+          <div className="cta">
+            <Link className="btn pri" href="/login">Start for {'₹'}499 a month</Link>
+            <a className="btn" href="#how">See how it works</a>
+          </div>
+          <div className="gwrap"><GuestChat /></div>
+        </section>
+
+        <section className="sec wrap" id="funnel">
+          <h2>100 applications. 3 to 5 offers.</h2>
           <p className="lead">Most drop-offs happen before a human reads your CV. A tailored CV helps you clear the first filters and stay in the race.</p>
           <div className="funnel">
             {FUNNEL.map((f, i) => (
@@ -60,17 +70,6 @@ export default function Home() {
             <div><b>Tailored beats average</b><span>a well-matched CV for each job is how you move up</span></div>
           </div>
           <p className="fnote">Illustrative example for a well-matched, tailored applicant. Real results vary by role, market and experience, and are not a promise. Market averages: <a href="https://www.pin.com/blog/recruitment-funnel-benchmarks/" target="_blank" rel="noopener noreferrer">CareerPlug 2025</a> and <a href="https://candidate.fyi/post/recruiting-funnel-benchmarks" target="_blank" rel="noopener noreferrer">candidate.fyi 2026</a>.</p>
-          </div>
-          <div className="hright">
-            <Ticker />
-            <h1>Your next job starts with a CV that fits it</h1>
-            <p className="sub">Paste a job description. Get a one-page, ATS-friendly CV tailored to it in about a minute. Up to 100 applications a month, one simple price.</p>
-            <div className="cta">
-              <Link className="btn pri" href="/login">Start for {'₹'}499 a month</Link>
-              <a className="btn" href="#how">See how it works</a>
-            </div>
-            <GuestChat />
-          </div>
         </section>
 
         <section className="sec wrap" id="how">
