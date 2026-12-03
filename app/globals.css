@@ -205,3 +205,30 @@ textarea.in{resize:vertical;min-height:90px}
 .hfun .hfh{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4.5vw,40px);letter-spacing:-.02em;margin:0 0 8px}
 .hfun .lead{max-width:620px;margin:0 auto 24px;color:var(--mut)}
 @media(max-width:560px){.hfun{margin-top:40px}.fl{font-size:13.5px}.fr b{font-size:20px}.fb{padding:8px 12px}}
+
+/* v8 hero two-pane + guest chat */
+.hero2{padding-top:72px;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:start}
+.hero2 .hleft{text-align:left}
+.hero2 .hleft .hfh,.hero2 .hleft .lead{text-align:left;margin-left:0}
+.hero2 .hleft .funnel,.hero2 .hleft .bench,.hero2 .hleft .fnote{max-width:none;margin-left:0;margin-right:0}
+.hero2 .hleft .bench{grid-template-columns:1fr}
+.hero2 .hleft .fnote{text-align:left}
+.hero2 .hfun{margin-top:0}
+.hright{text-align:left;min-width:0}
+.hright h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4vw,54px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px}
+.hright p.sub{font-size:clamp(16px,1.8vw,19px);color:var(--mut);margin:0 0 20px}
+.hright .cta{justify-content:flex-start;margin-bottom:22px}
+.gchat{border:1px solid var(--line);border-radius:26px;padding:16px;background:#fff;box-shadow:0 8px 40px rgba(0,0,0,.06)}
+.gta{width:100%;border:0;outline:none;resize:vertical;font:inherit;font-size:16px;min-height:96px;background:transparent}
+.gta.sm{border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;min-height:80px}
+.grow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.grow .send{margin-left:auto}
+.btn-t{border:0;cursor:pointer;font:inherit;font-size:13px;min-height:36px}
+.gnote{font-size:13px;color:var(--mut);margin-top:10px}
+.nosel{user-select:none;-webkit-user-select:none}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:900px){.hero2{grid-template-columns:1fr;gap:36px;padding-top:44px}.hright{order:-1}}
+@media(max-width:560px){.hero2{padding-top:32px}.gchat{padding:12px;border-radius:20px}}
+.hero2 .fb{min-width:min(100%,290px)}
+.btn-t{border-radius:999px;padding:4px 14px;background:var(--soft);color:var(--ink)}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db, setSession } from '@/lib/core';
+import { db, setSession, claimGuest } from '@/lib/core';
 
 const tries = new Map<string, { n: number; t: number }>();
 
@@ -24,5 +24,6 @@ export async function POST(req: Request) {
     u = r.data;
   }
   setSession(u.id);
+  try { await claimGuest(u.id); } catch {}
   return NextResponse.json({ ok: true, planActive: u.plan_active });
 }

@@ -34,6 +34,35 @@ export async function getUser(): Promise<any | null> {
   return data;
 }
 
+// ---------- guest (one free run per IP) ----------
+export function setGuest(id: string) {
+  cookies().set('gid', id + '.' + mac('g' + id), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 30 });
+}
+export function getGuestId(): string | null {
+  const c = cookies().get('gid')?.value;
+  if (!c) return null;
+  const [id, sig] = c.split('.');
+  if (!id || !sig) return null;
+  const exp = mac('g' + id);
+  if (sig.length !== exp.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(exp))) return null;
+  return id;
+}
+export function ipHash(req: Request) {
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'x';
+  return crypto.createHash('sha256').update(ip + secret()).digest('hex');
+}
+export async function claimGuest(userId: string) {
+  const gid = getGuestId();
+  if (!gid) return;
+  const { data: g } = await db().from('guest_runs').select('*').eq('id', gid).eq('claimed', false).maybeSingle();
+  cookies().delete('gid');
+  if (!g || !g.content || !g.content.name) return;
+  await db().from('cvs').insert({ user_id: userId, role: g.role, company: g.company, filename: g.filename, jd: g.jd, content: g.content, cost_paise: g.cost_paise, template: 'modern' });
+  const { data: r } = await db().from('resumes').select('user_id').eq('user_id', userId).maybeSingle();
+  if (!r && g.resume_text) await db().from('resumes').insert({ user_id: userId, filename: g.resume_filename || 'resume', text: g.resume_text });
+  await db().from('guest_runs').update({ claimed: true }).eq('id', gid);
+}
+
 // ---------- cost ledger ----------
 export const CYCLE_GEN_CAP = 100;
 export const CYCLE_BUDGET_PAISE = Number(process.env.CYCLE_BUDGET_PAISE || 21100);

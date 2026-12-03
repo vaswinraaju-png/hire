@@ -29,4 +29,8 @@ Approved plan:
 ${plan}
 Return the final resume as {"name":"","tagline":"","city":"","phone":"","email":"","linkedin":"","relocation":"","summary":"","skills":[{"label":"","items":["",""]}],"sections":[{"title":"","entries":[{"heading":"","sub":"","dates":"","bullets":[""]}],"projects":[{"name":"","bullets":[""]}]}]}.
 summary is 2 lines, facts only. sections follow the plan order and exclude summary and skills. Put projects only inside the Education section. Use "" for unknown fields. Take city, phone, email, linkedin and relocation from the profile details or resume.`,
+  direct: `STAGE: build (direct, no questions, no plan).
+Choose the best section order, tagline and skill order for this JD yourself, using only facts in the resume.
+Return the final resume as {"role":"","company":"","name":"","tagline":"","city":"","phone":"","email":"","linkedin":"","relocation":"","summary":"","skills":[{"label":"","items":["",""]}],"sections":[{"title":"","entries":[{"heading":"","sub":"","dates":"","bullets":[""]}],"projects":[{"name":"","bullets":[""]}]}]}.
+role and company come from the JD (short). summary is 2 lines, facts only. sections exclude summary and skills. Put projects only inside the Education section. Use "" for unknown fields.`,
 };

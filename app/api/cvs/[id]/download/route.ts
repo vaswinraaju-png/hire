@@ -9,6 +9,7 @@ export const maxDuration = 30;
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   const u = await getUser();
   if (!u) return NextResponse.json({ error: 'auth' }, { status: 401 });
+  if (!u.plan_active) return NextResponse.json({ error: 'Activate your plan to download.', code: 'pay' }, { status: 402 });
   const { data } = await db().from('cvs').select('filename,content,template').eq('id', params.id).eq('user_id', u.id).maybeSingle();
   if (!data) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const pdf = new URL(req.url).searchParams.get('format') === 'pdf';

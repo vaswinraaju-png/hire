@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -9,6 +9,8 @@ export default function Login() {
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fromCv, setFromCv] = useState(false);
+  useEffect(() => { setFromCv(new URLSearchParams(window.location.search).get('from') === 'cv'); }, []);
   async function go(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr('');
@@ -22,7 +24,7 @@ export default function Login() {
       <form className="box" onSubmit={go}>
         <Link href="/" className="logo" style={{ marginBottom: 14 }}><i /> Resume Tailor</Link>
         <h1>Sign in</h1>
-        <p className="s">Enter your name and access code.</p>
+        <p className="s">{fromCv ? 'Your free CV is saved. Sign in to download it.' : 'Enter your name and access code.'}</p>
         <label className="f" htmlFor="n">Full name</label>
         <input id="n" className="in" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
         <label className="f" htmlFor="c">Access code</label>

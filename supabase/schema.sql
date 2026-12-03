@@ -39,3 +39,16 @@ alter table app_users enable row level security;
 alter table resumes enable row level security;
 alter table cvs enable row level security;
 alter table usage_events enable row level security;
+
+-- v8: free guest run (one per IP)
+create table if not exists guest_runs (
+  id uuid primary key default gen_random_uuid(),
+  ip_hash text unique not null,
+  resume_filename text, resume_text text, jd text,
+  role text, company text, filename text,
+  content jsonb not null default '{}'::jsonb,
+  cost_paise int not null default 0,
+  claimed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table guest_runs enable row level security;
