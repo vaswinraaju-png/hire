@@ -251,3 +251,5 @@ textarea.in{resize:vertical;min-height:90px}
 .unlock ul{margin:0 0 14px;padding-left:18px;color:var(--mut);font-size:14.5px}
 .unlock .pillp{display:inline-block}
 @media(max-width:560px){.unlock{margin-top:-170px;padding:16px}.trymain{padding:12px 10px 60px}}
+.shell .trybtns{margin-left:auto}
+@media(max-width:900px){.shell .bar .trybtns .btn:not(.pri){display:none}}
