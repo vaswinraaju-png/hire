@@ -7,7 +7,7 @@ HARD RULES
 - If the JD asks for something the user does not have, list it under notClaimed. Never add it to the resume.
 - If the resume has conflicting details (for example two different CGPA values), ask about it instead of choosing.
 - No em-dashes or en-dashes anywhere. Plain, professional wording.
-- Must fit one A4 page at Calibri 10pt: keep content tight, about 450 words at most.
+- Length follows the person's real experience: about 1 page (up to 450 words) for early career, up to 2 pages (about 800 words) for more experience. Keep it tight, never pad, never invent to fill space.
 - Projects always sit inside the Education section as "projects". Never a separate section.
 - Skills are grouped by label and reordered so the JD keywords come first, only if truly present in the resume or answers.
 - Certifications and internships move up or down depending on the JD.`;

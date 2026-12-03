@@ -1,15 +1,15 @@
 'use client';
 import { useState } from 'react';
 import CvPreview from './CvPreview';
-import { TPL_LIST } from '@/lib/templates';
+import { TPL_LIST, TPLS } from '@/lib/templates';
 import type { Cv } from '@/lib/shared';
 
 export default function CvEditor({ id, cv: init, template, filename, onNew }: { id: string; cv: Cv; template: string; filename: string; onNew: () => void }) {
   const [cv, setCv] = useState<Cv>(init);
-  const [tpl, setTpl] = useState(template || 'modern');
+  const [tpl, setTpl] = useState(TPLS[template]?.id || 'minimal');
   const [edit, setEdit] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [fit, setFit] = useState(true);
+  const [pages, setPages] = useState(1);
   const [busy, setBusy] = useState(false);
 
   async function persist() {
@@ -32,10 +32,10 @@ export default function CvEditor({ id, cv: init, template, filename, onNew }: { 
       </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
         <button className="btn sm" type="button" onClick={() => setEdit(!edit)}>{edit ? 'Done editing' : 'Edit text'}</button>
-        {fit ? <span className="pill">Fits one page</span> : <span className="pill w">Over one page: trim some text</span>}
+        <span className={pages > 2 ? 'pill w' : 'pill'}>{pages} page{pages === 1 ? '' : 's'}{pages > 2 ? ': consider trimming' : ''}</span>
         {edit && <span style={{ fontSize: 13, color: 'var(--mut)' }}>Tap any text to edit. Edits are free.</span>}
       </div>
-      <CvPreview cv={cv} tplId={tpl} edit={edit} onChange={(c) => { setCv(c); setDirty(true); }} onFit={setFit} />
+      <CvPreview cv={cv} tplId={tpl} edit={edit} onChange={(c) => { setCv(c); setDirty(true); }} onPages={setPages} />
       <div style={{ fontSize: 13, color: 'var(--mut)', marginTop: 6 }}>File: {filename}</div>
       <div className="actions">
         <button className="btn pri" type="button" onClick={() => dl('docx')}>Download Word</button>

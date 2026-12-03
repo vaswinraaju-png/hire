@@ -16,7 +16,7 @@ export default function Try() {
   const [phase, setPhase] = useState<'reading' | 'tailoring' | 'done' | 'err'>('reading');
   const [res, setRes] = useState<{ cv: Cv; filename: string; fits: boolean } | null>(null);
   const [err, setErr] = useState<{ m: string; code?: string } | null>(null);
-  const [tpl, setTpl] = useState('modern');
+  const [tpl, setTpl] = useState('minimal');
   const [drawer, setDrawer] = useState(false);
   const started = useRef(false);
   const [col, setCol] = useState(false);
@@ -138,7 +138,7 @@ export default function Try() {
                     <Ticker />
                     <h2>Don{"'"}t let an ATS reject you</h2>
                     <p className="sub2">Most CVs are filtered out before a human reads them. Yours is built to get through.</p>
-                    <div className="uchips"><span>Matched to the job{"'"}s keywords</span><span>Only your real facts</span><span>One page, ATS-friendly</span></div>
+                    <div className="uchips"><span>Matched to the job{"'"}s keywords</span><span>Only your real facts</span><span>Clean, ATS-friendly format</span></div>
                     <div className="unudge"><b>100 applied, 3 to 5 offers.</b> Tailor every single one.</div>
                     <ul className="ulist">
                       <li>Full CV, Word and PDF downloads</li>

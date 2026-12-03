@@ -36,6 +36,7 @@ export function estimatePt(cv: Cv) {
   return pt;
 }
 export const fitsOnePage = (cv: Cv) => estimatePt(cv) <= 742;
+export const pagesEst = (cv: Cv) => Math.max(1, Math.ceil(estimatePt(cv) / 742));
 
 export function fileName(name: string, role: string, company: string) {
   const p = (x: string) => (x || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);

@@ -168,7 +168,7 @@ textarea.in{resize:vertical;min-height:90px}
 }
 /* cv preview + editor */
 .pv-wrap{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#E5E7EB}
-.pv{width:794px;height:1123px;background:#fff;padding:58px;transform-origin:top left;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:13.33px;line-height:1.22;color:#000;overflow:hidden}
+.pv{width:794px;min-height:1123px;position:relative;background:#fff;padding:58px;transform-origin:top left;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:13.33px;line-height:1.22;color:#000}
 .tplb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;cursor:pointer;font-weight:500;font-size:14px}
 .tplb i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
 .tplb.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}

@@ -5,10 +5,11 @@ import { TPLS } from './templates';
 const FONT = 'Calibri';
 const SZ = 20; // 10pt
 const W = 11906 - 2 * 864; // A4 width minus 0.6in margins
+const DL = 1800; // left date column (twips) for the Timeline style
 const hex = (c: string) => c.replace('#', '');
 
-export async function buildDocx(cv: Cv, tplId = 'modern'): Promise<Buffer> {
-  const T = TPLS[tplId] || TPLS.modern;
+export async function buildDocx(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
+  const T = TPLS[tplId] || TPLS.minimal;
   const run = (text: string, o: any = {}) => new TextRun({ text, font: FONT, size: SZ, color: hex(T.bodyColor), ...o });
   const al = T.align === 'center' ? AlignmentType.CENTER : AlignmentType.LEFT;
   const out: Paragraph[] = [];
@@ -36,7 +37,7 @@ export async function buildDocx(cv: Cv, tplId = 'modern'): Promise<Buffer> {
     });
   };
   const bullet = (t: string) => new Paragraph({
-    numbering: { reference: 'b', level: 0 }, spacing: { after: 0 },
+    numbering: { reference: T.dateLeft ? 'bl' : 'b', level: 0 }, spacing: { after: 0 },
     children: T.boldNums ? splitNums(t).map((p) => run(p.t, p.b ? { bold: true } : {})) : [run(t)],
   });
 
@@ -48,10 +49,16 @@ export async function buildDocx(cv: Cv, tplId = 'modern'): Promise<Buffer> {
   cv.sections.forEach((sec) => {
     out.push(heading(sec.title));
     sec.entries.forEach((e) => {
-      const kids: TextRun[] = [run(e.heading, { bold: true })];
-      if (e.sub) kids.push(run(', ' + e.sub, { color: hex(T.subColor) }));
-      if (e.dates) kids.push(run('\t' + e.dates, { color: hex(T.dateColor) }));
-      out.push(new Paragraph({ spacing: { before: T.entryBefore * 20, after: 0 }, keepNext: e.bullets.length > 0, tabStops: [{ type: TabStopType.RIGHT, position: W }], children: kids }));
+      if (T.dateLeft) {
+        const kids: TextRun[] = [run(e.dates || '', { color: hex(T.dateColor), bold: true }), run('\t'), run(e.heading, { bold: true })];
+        if (e.sub) kids.push(run(', ' + e.sub, { color: hex(T.subColor) }));
+        out.push(new Paragraph({ spacing: { before: T.entryBefore * 20, after: 0 }, keepNext: e.bullets.length > 0, indent: { left: DL, hanging: DL }, tabStops: [{ type: TabStopType.LEFT, position: DL }], children: kids }));
+      } else {
+        const kids: TextRun[] = [run(e.heading, { bold: true })];
+        if (e.sub) kids.push(run(', ' + e.sub, { color: hex(T.subColor) }));
+        if (e.dates) kids.push(run('\t' + e.dates, { color: hex(T.dateColor) }));
+        out.push(new Paragraph({ spacing: { before: T.entryBefore * 20, after: 0 }, keepNext: e.bullets.length > 0, tabStops: [{ type: TabStopType.RIGHT, position: W }], children: kids }));
+      }
       e.bullets.forEach((b) => out.push(bullet(b)));
     });
     if (sec.projects.length) {
@@ -66,7 +73,7 @@ export async function buildDocx(cv: Cv, tplId = 'modern'): Promise<Buffer> {
   const doc = new Document({
     creator: cv.name, title: cv.name + ' Resume',
     styles: { default: { document: { run: { font: FONT, size: SZ } } } },
-    numbering: { config: [{ reference: 'b', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 220 } } } }] }] },
+    numbering: { config: [{ reference: 'bl', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: DL + 300, hanging: 220 } } } }] }, { reference: 'b', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 220 } } } }] }] },
     sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 864, bottom: 864, left: 864, right: 864 } } }, children: out }],
   });
   return Packer.toBuffer(doc);

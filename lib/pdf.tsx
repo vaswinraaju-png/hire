@@ -19,7 +19,7 @@ if (HAS_FONTS) Font.register({
 Font.registerHyphenationCallback((w) => [w]);
 
 function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
-  const T = TPLS[tplId] || TPLS.modern;
+  const T = TPLS[tplId] || TPLS.minimal;
   const center = T.align === 'center';
   const base: any = { fontFamily: HAS_FONTS ? 'Carlito' : 'Helvetica', fontSize: 10, lineHeight: 1.2, color: T.bodyColor };
   const contact = [cv.city, cv.phone, cv.email, cv.linkedin].filter(Boolean).join(' | ');
@@ -68,6 +68,18 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
           <View key={si}>
             <H t={s.title} />
             {s.entries.map((e, ei) => (
+              T.dateLeft ? (
+                <View key={ei} wrap={false} style={{ marginTop: T.entryBefore, flexDirection: 'row' }}>
+                  <Text style={{ width: 104, color: T.dateColor, fontWeight: 700 }}>{e.dates}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text minPresenceAhead={24}>
+                      <Text style={{ fontWeight: 700 }}>{e.heading}</Text>
+                      {e.sub ? <Text style={{ color: T.subColor }}>{', ' + e.sub}</Text> : null}
+                    </Text>
+                    {e.bullets.map((b, bi) => <B key={bi} t={b} />)}
+                  </View>
+                </View>
+              ) : (
               <View key={ei} style={{ marginTop: T.entryBefore }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} minPresenceAhead={24}>
                   <Text style={{ flex: 1 }}>
@@ -78,6 +90,7 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
                 </View>
                 {e.bullets.map((b, bi) => <B key={bi} t={b} />)}
               </View>
+              )
             ))}
             {s.projects.length ? (
               <View style={{ marginTop: 2 }}>
@@ -97,7 +110,7 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
   );
 }
 
-export async function buildPdf(cv: Cv, tplId = 'modern'): Promise<Buffer> {
+export async function buildPdf(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
   if (!HAS_FONTS) cv = JSON.parse(JSON.stringify(cv).replace(/\u20B9/g, 'Rs '));
   return renderToBuffer(<Doc cv={cv} tplId={tplId} />);
 }

@@ -6,11 +6,12 @@ import { TPLS } from '@/lib/templates';
 const px = (pt: number) => (pt * 4) / 3;
 const PAGE_H = 1123, PAD = 58;
 
-export default function CvPreview({ cv, tplId, edit, onChange, onFit }: { cv: Cv; tplId: string; edit?: boolean; onChange?: (c: Cv) => void; onFit?: (ok: boolean) => void }) {
-  const T = TPLS[tplId] || TPLS.modern;
+export default function CvPreview({ cv, tplId, edit, onChange, onPages }: { cv: Cv; tplId: string; edit?: boolean; onChange?: (c: Cv) => void; onPages?: (n: number) => void }) {
+  const T = TPLS[tplId] || TPLS.minimal;
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [sc, setSc] = useState(1);
+  const [ch, setCh] = useState(0);
   useEffect(() => {
     const f = () => {
       if (!wrap.current) return;
@@ -21,7 +22,13 @@ export default function CvPreview({ cv, tplId, edit, onChange, onFit }: { cv: Cv
     window.addEventListener('resize', f);
     return () => window.removeEventListener('resize', f);
   }, [edit]);
-  useEffect(() => { if (inner.current && onFit) onFit(inner.current.offsetHeight <= PAGE_H - 2 * PAD); });
+  const pages = Math.max(1, Math.ceil(ch / (PAGE_H - 2 * PAD)));
+  useEffect(() => {
+    if (!inner.current) return;
+    const h = inner.current.offsetHeight;
+    if (h !== ch) setCh(h);
+    if (onPages) onPages(Math.max(1, Math.ceil(h / (PAGE_H - 2 * PAD))));
+  });
 
   const set = (fn: (c: Cv) => void) => { const c: Cv = JSON.parse(JSON.stringify(cv)); fn(c); onChange && onChange(c); };
   const ed = (v: string, cb: (t: string) => void, ph = '', st: CSSProperties = {}) =>
@@ -62,8 +69,9 @@ export default function CvPreview({ cv, tplId, edit, onChange, onFit }: { cv: Cv
   const al = T.align;
 
   return (
-    <div ref={wrap} className="pv-wrap" style={{ height: PAGE_H * sc, overflowX: edit ? 'auto' : 'hidden' }}>
+    <div ref={wrap} className="pv-wrap" style={{ height: Math.max(PAGE_H, ch + 2 * PAD) * sc, overflowX: edit ? 'auto' : 'hidden' }}>
       <div className="pv" style={{ transform: `scale(${sc})`, color: T.bodyColor, padding: PAD }}>
+        {Array.from({ length: pages - 1 }).map((_, k) => (<div key={k} style={{ position: 'absolute', left: 0, right: 0, top: PAD + (k + 1) * (PAGE_H - 2 * PAD), borderTop: '1px dashed #93C5FD' }}><span style={{ position: 'absolute', right: 8, top: 2, fontSize: 10, color: '#93C5FD' }}>page {k + 2}</span></div>))}
         <div ref={inner}>
           <div style={{ textAlign: al, fontWeight: 700, fontSize: px(T.nameSize), color: T.nameColor, textTransform: T.nameCaps ? 'uppercase' : 'none', letterSpacing: T.nameCaps ? 1 : 0, lineHeight: 1.15 }}>
             {ed(cv.name, (t) => set((c) => { c.name = t; }), 'name', { textTransform: T.nameCaps ? 'uppercase' : 'none' })}
@@ -95,15 +103,18 @@ export default function CvPreview({ cv, tplId, edit, onChange, onFit }: { cv: Cv
             <div key={si}>
               {head(s.title, (t) => set((c) => { c.sections[si].title = t; }))}
               {s.entries.map((e, ei) => (
-                <div key={ei} style={{ marginTop: px(T.entryBefore) }}>
+                <div key={ei} style={{ marginTop: px(T.entryBefore), ...(T.dateLeft ? { display: 'flex', gap: 10 } : {}) }}>
+                  {T.dateLeft && <span style={{ width: 110, flex: '0 0 110px', color: T.dateColor, fontWeight: 700 }}>{ed(e.dates, (t) => set((c) => { c.sections[si].entries[ei].dates = t; }), 'dates')}</span>}
+                  <div style={T.dateLeft ? { flex: 1, minWidth: 0 } : {}}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
                     <span>
                       <b>{ed(e.heading, (t) => set((c) => { c.sections[si].entries[ei].heading = t; }), 'title')}</b>
                       {(e.sub || edit) && <span style={{ color: T.subColor }}>{', '}{ed(e.sub, (t) => set((c) => { c.sections[si].entries[ei].sub = t; }), 'company')}</span>}
                     </span>
-                    <span style={{ color: T.dateColor, whiteSpace: 'nowrap' }}>{ed(e.dates, (t) => set((c) => { c.sections[si].entries[ei].dates = t; }), 'dates')}</span>
+                    {!T.dateLeft && <span style={{ color: T.dateColor, whiteSpace: 'nowrap' }}>{ed(e.dates, (t) => set((c) => { c.sections[si].entries[ei].dates = t; }), 'dates')}</span>}
                   </div>
                   {(e.bullets.length > 0 || edit) && bullets(e.bullets, (fn) => set((c) => fn(c.sections[si].entries[ei].bullets)))}
+                  </div>
                 </div>
               ))}
               {s.projects.length > 0 && (

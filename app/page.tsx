@@ -13,7 +13,7 @@ const steps = [
 const feats = [
   ['Matched to every JD', 'Skills, tagline and section order are reordered around the keywords the job asks for.'],
   ['Only your facts', 'Nothing invented. Anything the JD wants that you do not have is flagged as not claimed.'],
-  ['Built for ATS', 'Single column, real text, no tables, no photos. Calibri 10pt, one page.'],
+  ['Built for ATS', 'Single column, real text, no tables, no photos. Clean Calibri, easy to parse.'],
   ['Edit in the preview', 'Tap any line to change it. Move, add or delete bullets. Free and unlimited.'],
   ['Word and PDF', 'Unlimited downloads of every saved CV in the style you chose.'],
   ['Track your hunt', 'Mark each job as Tailored, Applied, Interview or Offer and keep your streak alive.'],
@@ -42,7 +42,7 @@ export default function Home() {
         <section className="hero wrap">
           <Ticker />
           <h1>Your next job starts with a CV that fits it</h1>
-          <p className="sub">Paste a job description. Get a one-page, ATS-friendly CV tailored to it in about a minute. Up to 100 applications a month, one simple price.</p>
+          <p className="sub">Paste a job description. Get an ATS-friendly CV tailored to it in about a minute. Up to 100 applications a month, one simple price.</p>
           <div className="cta">
             <Link className="btn pri" href="/login">Start for {'₹'}499 a month</Link>
             <a className="btn" href="#how">See how it works</a>
