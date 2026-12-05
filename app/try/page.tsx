@@ -17,7 +17,7 @@ export default function Try() {
   const [phase, setPhase] = useState<'reading' | 'tailoring' | 'done' | 'err'>('reading');
   const [res, setRes] = useState<{ cv: Cv; filename: string; fits: boolean } | null>(null);
   const [err, setErr] = useState<{ m: string; code?: string } | null>(null);
-  const [tpl, setTpl] = useState('minimal');
+  const [tpl, setTpl] = useState('classic');
   const [drawer, setDrawer] = useState(false);
   const started = useRef(false);
   const [col, setCol] = useState(false);
@@ -141,7 +141,7 @@ export default function Try() {
                     <p className="sub2">Most CVs are filtered out before a human reads them. Unlock the full one.</p>
                     <ul className="ulist">
                       <li>Full CV in Word and PDF</li>
-                      <li>Edit any line, 4 styles</li>
+                      <li>Edit any line, 5 styles</li>
                       <li>70 to 100 tailored CVs every month</li>
                     </ul>
                     <Link className="btn pri" style={{ width: '100%' }} href="/login?from=cv">Unlock for {'₹'}499</Link>

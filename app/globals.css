@@ -367,3 +367,6 @@ sup.aitm{font-size:.5em;font-weight:700;letter-spacing:.04em;color:var(--blue);m
 .frow{min-height:48px}
 .unlock{margin:-90px auto 0}
 @media(max-width:560px){.unlock{margin-top:-60px}.frow{grid-template-columns:40% 1fr}.finfo .ft{flex-wrap:wrap;gap:2px 8px}}
+
+.tcards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(min-width:900px){.tcards{grid-template-columns:repeat(5,1fr)}}

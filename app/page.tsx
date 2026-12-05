@@ -63,7 +63,7 @@ export default function Home() {
 
 
         <section className="sec wrap" id="templates">
-          <h2>Four styles. Switch in one tap.</h2>
+          <h2>Five styles. Switch in one tap.</h2>
           <p className="lead">All single column and ATS-safe. Change style after your CV is built, at no extra cost.</p>
           <div className="tcards">
             {TPL_LIST.map((t) => (
@@ -98,7 +98,7 @@ export default function Home() {
             <div style={{ color: 'var(--mut)', fontSize: 14, marginTop: 6 }}>Inclusive of 18% GST</div>
             <ul>
               <li>70 to 100 tailored CVs every month</li>
-              <li>4 styles, edit in the preview</li>
+              <li>5 styles, edit in the preview</li>
               <li>Unlimited Word and PDF downloads</li>
               <li>Save and track every application</li>
               <li>Works on phone and desktop</li>

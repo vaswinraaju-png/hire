@@ -19,7 +19,7 @@ if (HAS_FONTS) Font.register({
 Font.registerHyphenationCallback((w) => [w]);
 
 function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
-  const T = TPLS[tplId] || TPLS.minimal;
+  const T = TPLS[tplId] || TPLS.classic;
   const center = T.align === 'center';
   const base: any = { fontFamily: HAS_FONTS ? 'Carlito' : 'Helvetica', fontSize: 10, lineHeight: 1.2, color: T.bodyColor };
   const contact = [cv.city, cv.phone, cv.email, cv.linkedin].filter(Boolean).join(' | ');
@@ -46,6 +46,7 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
   return (
     <Document title={cv.name + ' Resume'} author={cv.name}>
       <Page size="A4" style={{ ...base, padding: 43.2 }}>
+        <View style={T.band ? { backgroundColor: T.band, marginTop: -43.2, marginHorizontal: -43.2, paddingTop: 43.2, paddingBottom: 14, paddingHorizontal: 43.2, marginBottom: 4 } : {}}>
         <Text style={{ fontWeight: 700, fontSize: T.nameSize, color: T.nameColor, textAlign: T.align, textTransform: T.nameCaps ? 'uppercase' : 'none', letterSpacing: T.nameCaps ? 1 : 0, marginBottom: 3, lineHeight: 1.25 }}>{cv.name}</Text>
         {cv.tagline ? (
           <View style={T.tagBar ? { backgroundColor: T.tagBar, paddingVertical: 3, paddingHorizontal: 6, marginTop: 2, marginBottom: 3 } : { marginBottom: 1 }}>
@@ -54,6 +55,7 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
         ) : null}
         {contact ? <Text style={{ textAlign: T.align, color: T.contactColor }}>{contact}</Text> : null}
         {cv.relocation ? <Text style={{ textAlign: T.align, color: T.contactColor }}>{cv.relocation}</Text> : null}
+        </View>
 
         {cv.summary ? (<><H t="Summary" /><Text>{cv.summary}</Text></>) : null}
         {cv.skills.length ? (
@@ -80,7 +82,8 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
                   </View>
                 </View>
               ) : (
-              <View key={ei} style={{ marginTop: T.entryBefore }}>
+              <View key={ei} style={{ marginTop: T.entryBefore, ...(T.dots ? { borderLeftWidth: 1, borderLeftColor: '#9CA3AF', borderLeftStyle: 'solid', paddingLeft: 9, marginLeft: 3 } : {}) }}>
+                {T.dots ? <View style={{ position: 'absolute', left: -4.5, top: 3, width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#4B5563' }} /> : null}
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} minPresenceAhead={24}>
                   <Text style={{ flex: 1 }}>
                     <Text style={{ fontWeight: 700 }}>{e.heading}</Text>
@@ -110,7 +113,7 @@ function Doc({ cv, tplId }: { cv: Cv; tplId: string }) {
   );
 }
 
-export async function buildPdf(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
+export async function buildPdf(cv: Cv, tplId = 'classic'): Promise<Buffer> {
   if (!HAS_FONTS) cv = JSON.parse(JSON.stringify(cv).replace(/\u20B9/g, 'Rs '));
   return renderToBuffer(<Doc cv={cv} tplId={tplId} />);
 }

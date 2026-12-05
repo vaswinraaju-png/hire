@@ -53,8 +53,8 @@ export async function POST(req: Request) {
   let base = fileName(cv.name || u.name, role, company);
   const { count } = await db().from('cvs').select('id', { count: 'exact', head: true }).eq('user_id', u.id).like('filename', base + '%');
   const filename = count ? `${base}_v${count + 1}` : base;
-  const ins = await db().from('cvs').insert({ user_id: u.id, role, company, filename, jd, content: cv, cost_paise: paise, template: u.prefs?.template || 'minimal' }).select('id').single();
+  const ins = await db().from('cvs').insert({ user_id: u.id, role, company, filename, jd, content: cv, cost_paise: paise, template: u.prefs?.template || 'classic' }).select('id').single();
   if (ins.error) return err('Could not save your CV. Please try again.', 500);
   await db().from('app_users').update({ gens_used: u.gens_used + 1 }).eq('id', u.id);
-  return NextResponse.json({ id: ins.data.id, cv, filename, fits: fitsOnePage(cv), template: u.prefs?.template || 'minimal' });
+  return NextResponse.json({ id: ins.data.id, cv, filename, fits: fitsOnePage(cv), template: u.prefs?.template || 'classic' });
 }

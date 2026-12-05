@@ -8,21 +8,23 @@ const W = 11906 - 2 * 864; // A4 width minus 0.6in margins
 const DL = 1800; // left date column (twips) for the Timeline style
 const hex = (c: string) => c.replace('#', '');
 
-export async function buildDocx(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
-  const T = TPLS[tplId] || TPLS.minimal;
+export async function buildDocx(cv: Cv, tplId = 'classic'): Promise<Buffer> {
+  const T = TPLS[tplId] || TPLS.classic;
   const run = (text: string, o: any = {}) => new TextRun({ text, font: FONT, size: SZ, color: hex(T.bodyColor), ...o });
   const al = T.align === 'center' ? AlignmentType.CENTER : AlignmentType.LEFT;
   const out: Paragraph[] = [];
+  const shade: any = T.band ? { shading: { type: ShadingType.CLEAR, fill: hex(T.band), color: 'auto' } } : {};
+  const dotb: any = T.dots ? { border: { left: { style: BorderStyle.SINGLE, size: 8, color: '9CA3AF', space: 8 } } } : {};
 
-  out.push(new Paragraph({ alignment: al, spacing: { after: 20 }, children: [run(cv.name, { bold: true, size: T.nameSize * 2, color: hex(T.nameColor), allCaps: T.nameCaps, characterSpacing: T.nameCaps ? 20 : 0 })] }));
+  out.push(new Paragraph({ ...shade, alignment: al, spacing: { before: T.band ? 120 : 0, after: 20 }, children: [run(cv.name, { bold: true, size: T.nameSize * 2, color: hex(T.nameColor), allCaps: T.nameCaps, characterSpacing: T.nameCaps ? 20 : 0 })] }));
   if (cv.tagline) {
     const tr = run(cv.tagline, { bold: T.tagBold, italics: T.tagItalic, size: T.tagSize * 2, color: hex(T.tagColor) });
     out.push(T.tagBar
       ? new Paragraph({ alignment: al, spacing: { before: 40, after: 60 }, shading: { type: ShadingType.CLEAR, fill: hex(T.tagBar), color: 'auto' }, children: [tr] })
-      : new Paragraph({ alignment: al, spacing: { after: 20 }, children: [tr] }));
+      : new Paragraph({ ...shade, alignment: al, spacing: { after: 20 }, children: [tr] }));
   }
   const contact = [cv.city, cv.phone, cv.email, cv.linkedin].filter(Boolean).join(' | ');
-  if (contact) out.push(new Paragraph({ alignment: al, children: [run(contact, { color: hex(T.contactColor) })] }));
+  if (contact) out.push(new Paragraph({ ...shade, spacing: { after: T.band ? 120 : 0 }, alignment: al, children: [run(contact, { color: hex(T.contactColor) })] }));
   if (cv.relocation) out.push(new Paragraph({ alignment: al, children: [run(cv.relocation, { color: hex(T.contactColor) })] }));
 
   const heading = (t: string) => {
@@ -37,7 +39,7 @@ export async function buildDocx(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
     });
   };
   const bullet = (t: string) => new Paragraph({
-    numbering: { reference: T.dateLeft ? 'bl' : 'b', level: 0 }, spacing: { after: 0 },
+    ...dotb, numbering: { reference: T.dateLeft ? 'bl' : T.dots ? 'bd' : 'b', level: 0 }, spacing: { after: 0 },
     children: T.boldNums ? splitNums(t).map((p) => run(p.t, p.b ? { bold: true } : {})) : [run(t)],
   });
 
@@ -57,7 +59,7 @@ export async function buildDocx(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
         const kids: TextRun[] = [run(e.heading, { bold: true })];
         if (e.sub) kids.push(run(', ' + e.sub, { color: hex(T.subColor) }));
         if (e.dates) kids.push(run('\t' + e.dates, { color: hex(T.dateColor) }));
-        out.push(new Paragraph({ spacing: { before: T.entryBefore * 20, after: 0 }, keepNext: e.bullets.length > 0, tabStops: [{ type: TabStopType.RIGHT, position: W }], children: kids }));
+        out.push(new Paragraph({ ...dotb, indent: T.dots ? { left: 200 } : undefined, spacing: { before: T.entryBefore * 20, after: 0 }, keepNext: e.bullets.length > 0, tabStops: [{ type: TabStopType.RIGHT, position: W }], children: kids }));
       }
       e.bullets.forEach((b) => out.push(bullet(b)));
     });
@@ -73,7 +75,7 @@ export async function buildDocx(cv: Cv, tplId = 'minimal'): Promise<Buffer> {
   const doc = new Document({
     creator: cv.name, title: cv.name + ' Resume',
     styles: { default: { document: { run: { font: FONT, size: SZ } } } },
-    numbering: { config: [{ reference: 'bl', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: DL + 300, hanging: 220 } } } }] }, { reference: 'b', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 220 } } } }] }] },
+    numbering: { config: [{ reference: 'bl', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: DL + 300, hanging: 220 } } } }] }, { reference: 'bd', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 560, hanging: 360 } } } }] }, { reference: 'b', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 220 } } } }] }] },
     sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 864, bottom: 864, left: 864, right: 864 } } }, children: out }],
   });
   return Packer.toBuffer(doc);

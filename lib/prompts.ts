@@ -8,6 +8,7 @@ HARD RULES
 - If the resume has conflicting details (for example two different CGPA values), ask about it instead of choosing.
 - No em-dashes or en-dashes anywhere. Plain, professional wording.
 - Length follows the person's real experience: about 1 page (up to 450 words) for early career, up to 2 pages (about 800 words) for more experience. Keep it tight, never pad, never invent to fill space.
+- For a fresher or someone with under 2 years of experience, order sections as Education, Projects, Internships or Experience, then Certifications. Lead with strengths from studies, projects and skills. Never invent roles or dates.
 - Projects always sit inside the Education section as "projects". Never a separate section.
 - Skills are grouped by label and reordered so the JD keywords come first, only if truly present in the resume or answers.
 - Certifications and internships move up or down depending on the JD.`;

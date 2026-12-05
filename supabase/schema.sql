@@ -52,3 +52,6 @@ create table if not exists guest_runs (
   created_at timestamptz not null default now()
 );
 alter table guest_runs enable row level security;
+
+-- v16: old styles now open as classic
+update cvs set template = 'classic' where template in ('minimal','timeline','modern','bold');

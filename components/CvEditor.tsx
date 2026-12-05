@@ -6,7 +6,7 @@ import type { Cv } from '@/lib/shared';
 
 export default function CvEditor({ id, cv: init, template, filename, onNew }: { id: string; cv: Cv; template: string; filename: string; onNew: () => void }) {
   const [cv, setCv] = useState<Cv>(init);
-  const [tpl, setTpl] = useState(TPLS[template]?.id || 'minimal');
+  const [tpl, setTpl] = useState(TPLS[template]?.id || 'classic');
   const [edit, setEdit] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [pages, setPages] = useState(1);

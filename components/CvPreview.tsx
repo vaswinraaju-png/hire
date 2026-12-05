@@ -7,7 +7,7 @@ const px = (pt: number) => (pt * 4) / 3;
 const PAGE_H = 1123, PAD = 58;
 
 export default function CvPreview({ cv, tplId, edit, onChange, onPages, compact }: { compact?: boolean; cv: Cv; tplId: string; edit?: boolean; onChange?: (c: Cv) => void; onPages?: (n: number) => void }) {
-  const T = TPLS[tplId] || TPLS.minimal;
+  const T = TPLS[tplId] || TPLS.classic;
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [sc, setSc] = useState(1);
@@ -72,7 +72,8 @@ export default function CvPreview({ cv, tplId, edit, onChange, onPages, compact 
     <div ref={wrap} className="pv-wrap" style={{ height: (compact ? ch + 2 * PAD : Math.max(PAGE_H, ch + 2 * PAD)) * sc, overflowX: edit ? 'auto' : 'hidden' }}>
       <div className="pv" style={{ minHeight: compact ? 0 : undefined, transform: `scale(${sc})`, color: T.bodyColor, padding: PAD }}>
         {Array.from({ length: pages - 1 }).map((_, k) => (<div key={k} style={{ position: 'absolute', left: 0, right: 0, top: PAD + (k + 1) * (PAGE_H - 2 * PAD), borderTop: '1px dashed #93C5FD' }}><span style={{ position: 'absolute', right: 8, top: 2, fontSize: 10, color: '#93C5FD' }}>page {k + 2}</span></div>))}
-        <div ref={inner}>
+        <div ref={inner} style={{ display: 'flow-root' }}>
+          <div style={T.band ? { background: T.band, margin: `-${PAD}px -${PAD}px 6px`, padding: `${PAD}px ${PAD}px 16px` } : {}}>
           <div style={{ textAlign: al, fontWeight: 700, fontSize: px(T.nameSize), color: T.nameColor, textTransform: T.nameCaps ? 'uppercase' : 'none', letterSpacing: T.nameCaps ? 1 : 0, lineHeight: 1.15 }}>
             {ed(cv.name, (t) => set((c) => { c.name = t; }), 'name', { textTransform: T.nameCaps ? 'uppercase' : 'none' })}
           </div>
@@ -87,6 +88,7 @@ export default function CvPreview({ cv, tplId, edit, onChange, onPages, compact 
               : [cv.city, cv.phone, cv.email, cv.linkedin].filter(Boolean).join(' | ')}
           </div>
           {(cv.relocation || edit) && <div style={{ textAlign: al, color: T.contactColor }}>{ed(cv.relocation, (t) => set((c) => { c.relocation = t; }), 'relocation line')}</div>}
+          </div>
 
           {(cv.summary || edit) && (<>{head('Summary')}<div>{ed(cv.summary, (t) => set((c) => { c.summary = t; }), 'summary', { display: 'inline' })}</div></>)}
           {(cv.skills.length > 0 || edit) && (
@@ -103,7 +105,8 @@ export default function CvPreview({ cv, tplId, edit, onChange, onPages, compact 
             <div key={si}>
               {head(s.title, (t) => set((c) => { c.sections[si].title = t; }))}
               {s.entries.map((e, ei) => (
-                <div key={ei} style={{ marginTop: px(T.entryBefore), ...(T.dateLeft ? { display: 'flex', gap: 10 } : {}) }}>
+                <div key={ei} style={{ marginTop: px(T.entryBefore), ...(T.dateLeft ? { display: 'flex', gap: 10 } : {}), ...(T.dots ? { borderLeft: '1.5px solid #9CA3AF', paddingLeft: 12, marginLeft: 4, position: 'relative' as const } : {}) }}>
+                  {T.dots && <span style={{ position: 'absolute', left: -5, top: 5, width: 8, height: 8, borderRadius: 4, background: '#4B5563' }} />}
                   {T.dateLeft && <span style={{ width: 110, flex: '0 0 110px', color: T.dateColor, fontWeight: 700 }}>{ed(e.dates, (t) => set((c) => { c.sections[si].entries[ei].dates = t; }), 'dates')}</span>}
                   <div style={T.dateLeft ? { flex: 1, minWidth: 0 } : {}}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
