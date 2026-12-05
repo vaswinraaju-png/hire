@@ -6,7 +6,7 @@ import { TPLS } from '@/lib/templates';
 const px = (pt: number) => (pt * 4) / 3;
 const PAGE_H = 1123, PAD = 58;
 
-export default function CvPreview({ cv, tplId, edit, onChange, onPages }: { cv: Cv; tplId: string; edit?: boolean; onChange?: (c: Cv) => void; onPages?: (n: number) => void }) {
+export default function CvPreview({ cv, tplId, edit, onChange, onPages, compact }: { compact?: boolean; cv: Cv; tplId: string; edit?: boolean; onChange?: (c: Cv) => void; onPages?: (n: number) => void }) {
   const T = TPLS[tplId] || TPLS.minimal;
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -69,8 +69,8 @@ export default function CvPreview({ cv, tplId, edit, onChange, onPages }: { cv: 
   const al = T.align;
 
   return (
-    <div ref={wrap} className="pv-wrap" style={{ height: Math.max(PAGE_H, ch + 2 * PAD) * sc, overflowX: edit ? 'auto' : 'hidden' }}>
-      <div className="pv" style={{ transform: `scale(${sc})`, color: T.bodyColor, padding: PAD }}>
+    <div ref={wrap} className="pv-wrap" style={{ height: (compact ? ch + 2 * PAD : Math.max(PAGE_H, ch + 2 * PAD)) * sc, overflowX: edit ? 'auto' : 'hidden' }}>
+      <div className="pv" style={{ minHeight: compact ? 0 : undefined, transform: `scale(${sc})`, color: T.bodyColor, padding: PAD }}>
         {Array.from({ length: pages - 1 }).map((_, k) => (<div key={k} style={{ position: 'absolute', left: 0, right: 0, top: PAD + (k + 1) * (PAGE_H - 2 * PAD), borderTop: '1px dashed #93C5FD' }}><span style={{ position: 'absolute', right: 8, top: 2, fontSize: 10, color: '#93C5FD' }}>page {k + 2}</span></div>))}
         <div ref={inner}>
           <div style={{ textAlign: al, fontWeight: 700, fontSize: px(T.nameSize), color: T.nameColor, textTransform: T.nameCaps ? 'uppercase' : 'none', letterSpacing: T.nameCaps ? 1 : 0, lineHeight: 1.15 }}>

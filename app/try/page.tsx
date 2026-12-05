@@ -131,24 +131,21 @@ export default function Try() {
                     ))}
                   </div>
                   <div className="fadewrap nosel">
-                    <div className="fadecv"><CvPreview cv={res.cv} tplId={tpl} /></div>
-                    <div className="fadeblur"><CvPreview cv={res.cv} tplId={tpl} /></div>
+                    <div className="fadecv"><CvPreview compact cv={res.cv} tplId={tpl} /></div>
+                    <div className="fadeblur"><CvPreview compact cv={res.cv} tplId={tpl} /></div>
                     <div className="fadewhite" />
                   </div>
                   <div className="unlock">
                     <Ticker />
                     <h2>Don{"'"}t let an ATS reject you</h2>
-                    <p className="sub2">Most CVs are filtered out before a human reads them. Yours is built to get through.</p>
-                    <div className="uchips"><span>Matched to the job{"'"}s keywords</span><span>Only your real facts</span><span>Clean, ATS-friendly format</span></div>
-                    <div className="unudge"><b>100 applied, 3 to 5 offers.</b> Tailor every single one.</div>
+                    <p className="sub2">Most CVs are filtered out before a human reads them. Unlock the full one.</p>
                     <ul className="ulist">
-                      <li>Full CV, Word and PDF downloads</li>
+                      <li>Full CV in Word and PDF</li>
                       <li>Edit any line, 4 styles</li>
                       <li>70 to 100 tailored CVs every month</li>
                     </ul>
-                    <div className="uprice">{'₹'}499 a month, GST included. No hidden fees.</div>
-                    <Link className="btn pri" style={{ width: '100%' }} href="/login?from=cv">Unlock my full CV for {'₹'}499</Link>
-                    <div className="gnote" style={{ textAlign: 'center' }}>Your preview is saved. Already a member? <Link href="/login?from=cv" style={{ textDecoration: 'underline' }}>Sign in</Link></div>
+                    <Link className="btn pri" style={{ width: '100%' }} href="/login?from=cv">Unlock for {'₹'}499</Link>
+                    <div className="gnote" style={{ textAlign: 'center', marginTop: 8 }}>GST included. Already a member? <Link href="/login?from=cv" style={{ textDecoration: 'underline' }}>Sign in</Link></div>
                   </div>
                 </div>
               )}
