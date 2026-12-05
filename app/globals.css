@@ -370,3 +370,6 @@ sup.aitm{font-size:.5em;font-weight:700;letter-spacing:.04em;color:var(--blue);m
 
 .tcards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 @media(min-width:900px){.tcards{grid-template-columns:repeat(5,1fr)}}
+
+.rec{padding:2px 0}.rec .tt{width:100%;text-align:left;padding:8px;border-radius:8px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec .tt:hover{background:var(--soft)}
+.stsel{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:#fff;font:inherit;font-size:15px}

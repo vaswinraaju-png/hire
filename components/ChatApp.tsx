@@ -187,12 +187,7 @@ export default function ChatApp() {
           {cvs.length === 0 && <div style={{ fontSize: 14, color: 'var(--mut)', padding: '0 8px' }}>Your CVs will show up here.</div>}
           {cvs.map((c) => (
             <div className="rec" key={c.id}>
-              <button className="tt" onClick={() => openCv(c.id)}>{c.role || 'Role'}{c.company ? ' at ' + c.company : ''}</button>
-              <div className="m">
-                <select value={c.status} onChange={(e) => setStatus(c.id, e.target.value)} aria-label="Status">{STAT.map((s) => <option key={s} value={s}>{s}</option>)}</select>
-                <a href={`/api/cvs/${c.id}/download?format=docx`}>Word</a>
-                <a href={`/api/cvs/${c.id}/download?format=pdf`}>PDF</a>
-              </div>
+              <button className="tt" onClick={() => openCv(c.id)}>{c.company || c.role || 'Job'}</button>
             </div>
           ))}
         </div>
@@ -260,7 +255,7 @@ export default function ChatApp() {
                       {m.t === 'done' && (
                         <div>
                           <p><b>Your CV is ready.</b> One more door knocked. Pick a style, edit anything, then download.</p>
-                          <CvEditor key={m.data.id} id={m.data.id} cv={m.data.cv} template={m.data.template} filename={m.data.filename} onNew={newChat} />
+                          <CvEditor key={m.data.id} id={m.data.id} status={(cvs.find((x) => x.id === m.data.id) || {}).status || 'tailored'} onStatus={(s: string) => setStatus(m.data.id, s)} statuses={STAT} cv={m.data.cv} template={m.data.template} filename={m.data.filename} onNew={newChat} />
                           <p style={{ fontSize: 14, color: 'var(--mut)', marginTop: 8 }}>Applied? Mark it in the sidebar and keep the streak alive.</p>
                         </div>
                       )}

@@ -4,7 +4,7 @@ import CvPreview from './CvPreview';
 import { TPL_LIST, TPLS } from '@/lib/templates';
 import type { Cv } from '@/lib/shared';
 
-export default function CvEditor({ id, cv: init, template, filename, onNew }: { id: string; cv: Cv; template: string; filename: string; onNew: () => void }) {
+export default function CvEditor({ id, cv: init, template, filename, onNew, status, onStatus, statuses }: { status?: string; onStatus?: (s: string) => void; statuses?: string[]; id: string; cv: Cv; template: string; filename: string; onNew: () => void }) {
   const [cv, setCv] = useState<Cv>(init);
   const [tpl, setTpl] = useState(TPLS[template]?.id || 'classic');
   const [edit, setEdit] = useState(false);
@@ -42,6 +42,7 @@ export default function CvEditor({ id, cv: init, template, filename, onNew }: { 
         <button className="btn pri" type="button" onClick={() => dl('pdf')}>Download PDF</button>
         <button className="btn" type="button" onClick={persist} disabled={busy || !dirty}>{dirty ? 'Save changes' : 'Saved'}</button>
         <button className="btn" type="button" onClick={onNew}>Tailor another</button>
+        {onStatus && <select className="stsel" value={status} onChange={(e) => onStatus(e.target.value)} aria-label="Status">{(statuses || []).map((s) => <option key={s} value={s}>{s}</option>)}</select>}
       </div>
     </div>
   );
