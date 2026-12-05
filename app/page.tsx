@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Ticker from '@/components/Ticker';
+import FunnelViz from '@/components/FunnelViz';
+import Footer from '@/components/Footer';
 import GuestChat from '@/components/GuestChat';
 import { TPL_LIST } from '@/lib/templates';
 
@@ -17,14 +19,6 @@ const feats = [
   ['Edit in the preview', 'Tap any line to change it. Move, add or delete bullets. Free and unlimited.'],
   ['Word and PDF', 'Unlimited downloads of every saved CV in the style you chose.'],
   ['Track your hunt', 'Mark each job as Tailored, Applied, Interview or Offer and keep your streak alive.'],
-];
-const FUNNEL = [
-  { label: 'Applied', n: '100', pct: '100%', w: 100, bg: '#0A0A0A', pass: '' },
-  { label: 'Pass ATS and keyword filter', n: '65', pct: '65%', w: 86, bg: '#1F2937', pass: '65% move on' },
-  { label: 'Pass HR screen, first call', n: '25', pct: '25%', w: 72, bg: '#1E3A8A', pass: '38% move on' },
-  { label: 'Interview rounds', n: '14', pct: '14%', w: 58, bg: '#1D4ED8', pass: '56% move on' },
-  { label: 'Final round', n: '7', pct: '7%', w: 44, bg: '#2563EB', pass: '50% move on' },
-  { label: 'Offer letters', n: '3 to 5', pct: '3 to 5%', w: 34, bg: '#3B82F6', pass: '43 to 71% convert' },
 ];
 const faqs = [
   ['What counts as one tailored CV?', 'Each time you press BUILD for a job description. The questions and plan before it are free, and so are edits and downloads. You get 70 to 100 per monthly cycle, depending on usage.'],
@@ -51,24 +45,9 @@ export default function Home() {
         </section>
 
         <section className="sec wrap" id="funnel">
-          <h2>100 applications. 3 to 5 offers.</h2>
+          <h2>How your job search works?</h2>
           <p className="lead">Most drop-offs happen before a human reads your CV. A tailored CV helps you clear the first filters and stay in the race.</p>
-          <div className="funnel">
-            {FUNNEL.map((f, i) => (
-              <div key={i}>
-                {i > 0 && <div className="fpass">{f.pass}</div>}
-                <div className="fb" style={{ ['--w' as any]: f.w + '%', background: f.bg }}>
-                  <span className="fl">{f.label}</span>
-                  <span className="fr"><b>{f.n}</b> <small>{f.pct}</small></span>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="bench">
-            <div><b>3 to 5%</b><span>of applications get an interview on average</span></div>
-            <div><b>1 in 180 to 200</b><span>applications ends in a hire on average</span></div>
-            <div><b>Tailored beats average</b><span>a well-matched CV for each job is how you move up</span></div>
-          </div>
+          <FunnelViz />
           <p className="fnote">Illustrative example for a well-matched, tailored applicant. Real results vary by role, market and experience, and are not a promise. Market averages: <a href="https://www.pin.com/blog/recruitment-funnel-benchmarks/" target="_blank" rel="noopener noreferrer">CareerPlug 2025</a> and <a href="https://candidate.fyi/post/recruiting-funnel-benchmarks" target="_blank" rel="noopener noreferrer">candidate.fyi 2026</a>.</p>
         </section>
 
@@ -135,12 +114,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="foot">
-        <div className="wrap row">
-          <span>Resume Tailor</span>
-          <span>{'©'} {new Date().getFullYear()}</span>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

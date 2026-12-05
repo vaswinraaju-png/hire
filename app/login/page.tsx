@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Brand from '@/components/Brand';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -22,7 +23,7 @@ export default function Login() {
   return (
     <div className="center">
       <form className="box" onSubmit={go}>
-        <Link href="/" className="logo" style={{ marginBottom: 14 }}><i /> Resume Tailor</Link>
+        <Link href="/" className="logo" style={{ marginBottom: 14 }}><i /> <Brand /></Link>
         <h1>Sign in</h1>
         <p className="s">{fromCv ? 'Your free CV is saved. Sign in to download it.' : 'Enter your name and access code.'}</p>
         <label className="f" htmlFor="n">Full name</label>

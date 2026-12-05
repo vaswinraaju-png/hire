@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Brand from '@/components/Brand';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CvPreview from '@/components/CvPreview';
@@ -67,7 +68,7 @@ export default function Try() {
       <div className={'drawer-bg' + (drawer ? ' open' : '')} onClick={() => setDrawer(false)} />
       <aside className={'side' + (drawer ? ' open' : '')}>
         <div className="top">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><Link href="/" className="logo" style={{ padding: '0 6px' }}><i /> Resume Tailor</Link><button type="button" className="btn sm colbtn" aria-label="Collapse side pane" onClick={toggleCol}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg></button></div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><Link href="/" className="logo" style={{ padding: '0 6px' }}><i /> <Brand /></Link><button type="button" className="btn sm colbtn" aria-label="Collapse side pane" onClick={toggleCol}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg></button></div>
           <Link href="/" className="newc"><span className="pl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span> New CV</Link>
         </div>
         <div className="scroll">

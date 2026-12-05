@@ -1,4 +1,4 @@
-# Resume Tailor
+# TalentBuddy AI
 
 Next.js + Supabase + Claude API, deployed on Vercel.
 

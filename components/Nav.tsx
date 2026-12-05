@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Brand from './Brand';
 import Link from 'next/link';
 
 export default function Nav() {
@@ -8,7 +9,7 @@ export default function Nav() {
   return (
     <header className="nav">
       <div className="wrap nin">
-        <Link href="/" className="logo"><i /> Resume Tailor</Link>
+        <Link href="/" className="logo"><i /> <Brand /></Link>
         <nav className="links">
           <a className="t" href="#how">How it works</a>
           <a className="t" href="#funnel">Results</a>

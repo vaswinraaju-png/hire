@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Brand from '@/components/Brand';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -24,7 +25,7 @@ export default function Checkout() {
   return (
     <div className="center">
       <div className="box">
-        <Link href="/" className="logo" style={{ marginBottom: 14 }}><i /> Resume Tailor</Link>
+        <Link href="/" className="logo" style={{ marginBottom: 14 }}><i /> <Brand /></Link>
         <h1>Complete your plan</h1>
         <p className="s">Hi {me.name}. One plan, everything included.</p>
         <div className="row2"><span>Monthly plan: 70 to 100 tailored CVs</span><b>{'₹'}422.88</b></div>
